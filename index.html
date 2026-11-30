@@ -338,6 +338,7 @@
                 <button onclick="LabApp.changeMyPassword()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition shrink-0">تغيير</button>
             </div>
         </div>
+        <div id="lab-student-groups" class="hidden"></div>
         <div id="lab-student-projects" class="space-y-4"></div>
     </div>
 </section>
@@ -352,8 +353,8 @@
           <div class="w-12 h-12 bg-primary-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-md shadow-primary-600/20"><i data-lucide="lock" class="w-6 h-6"></i></div>
           <h2 class="text-base font-extrabold text-slate-900">دخول الدكتور</h2>
         </div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
-          <input type="email" id="dauth-email" dir="ltr" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم</label>
+          <input type="text" id="dauth-username" dir="ltr" autocapitalize="none" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
           <input type="password" id="dauth-password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')Shell.login()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
         <p id="dauth-error" class="text-xs font-bold text-rose-600 hidden bg-rose-50 p-2.5 rounded-lg border border-rose-200"></p>
@@ -376,7 +377,10 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1.5">اسمك (بيظهر للطلاب، من غير كلمة "د.")</label>
           <input type="text" id="req-name" placeholder="اكتب اسمك" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
         <div id="req-cred-wrap" class="space-y-4">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني (للدخول)</label>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم (للدخول، مش بيظهر للطلاب)</label>
+            <input type="text" id="req-username" dir="ltr" autocapitalize="none" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-primary-500 outline-none">
+            <p class="text-[0.6875rem] text-slate-400 mt-1">حروف إنجليزية صغيرة وأرقام و _ بس، من 3 لـ 30 حرف</p></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني (إجباري، لاسترجاع الحساب والرسائل بس)</label>
             <input type="email" id="req-email" dir="ltr" autocomplete="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
             <input type="password" id="req-password" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
@@ -412,8 +416,10 @@
         <p class="text-emerald-100 text-xs sm:text-sm">مشاريع المعمل والحضور ودرجات الطلاب للمادة دي بس.</p>
     </div>
 
-    <nav class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 mb-1 max-w-2xl mx-auto">
+    <nav class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 mb-1 max-w-3xl mx-auto">
         <button onclick="LabApp.showAdminTab('projects')" id="lab-atab-projects" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700"><i data-lucide="folder-plus" class="w-4 h-4"></i><span>المشاريع</span></button>
+        <button onclick="LabApp.showAdminTab('subs')" id="lab-atab-subs" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600"><i data-lucide="inbox" class="w-4 h-4"></i><span>التسليمات</span></button>
+        <button onclick="LabApp.showAdminTab('groups')" id="lab-atab-groups" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600"><i data-lucide="users-round" class="w-4 h-4"></i><span>المجموعات</span></button>
         <button onclick="LabApp.showAdminTab('attendance')" id="lab-atab-attendance" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600"><i data-lucide="scan-line" class="w-4 h-4"></i><span>الحضور</span></button>
         <button onclick="LabApp.showAdminTab('students')" id="lab-atab-students" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600"><i data-lucide="users" class="w-4 h-4"></i><span>الطلاب</span></button>
         <button onclick="LabApp.showAdminTab('settings')" id="lab-atab-settings" class="nav-btn flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600"><i data-lucide="settings" class="w-4 h-4"></i><span>الإعدادات</span></button>
@@ -426,24 +432,29 @@
             <input id="lab-proj-name" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold mb-3" placeholder="مثال: مشروع 1: لوحة التحكم">
             <label class="block text-xs font-bold text-slate-600 mb-1">الدرجة الكلية للمشروع (من كام)</label>
             <input id="lab-proj-total" type="number" min="1" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold mb-4 text-left" placeholder="10">
-            <p class="text-xs font-bold text-slate-600 mb-2">المطلوب من الطالب في المشروع ده:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">صور</label>
-                    <select id="lab-proj-images" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm font-semibold">
-                        <option value="0">بدون صور</option>
-                        <option value="1">صورة واحدة</option>
-                        <option value="2">صورتين</option>
+            <p class="text-xs font-bold text-slate-600 mb-2">نموذج التسليم: المطلوب من الطالب في المشروع ده</p>
+            <div class="space-y-2 mb-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-2 flex-wrap">
+                    <label class="text-xs font-bold text-slate-600 w-full sm:w-auto">صور (العدد)</label>
+                    <select id="lab-proj-images" class="border border-slate-300 rounded-lg px-2 py-2 text-sm font-semibold">
+                        <option value="0">بدون صور</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option>
                     </select>
+                    <label class="mr-auto flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">إجباري <input id="lab-proj-req-images" type="checkbox" class="tgl tgl-red"></label>
                 </div>
-                <label class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer">
-                    <span class="text-xs font-bold text-slate-600">نص مكتوب</span>
-                    <input id="lab-proj-text" type="checkbox" class="tgl tgl-green">
-                </label>
-                <label class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer">
-                    <span class="text-xs font-bold text-slate-600">ملف PDF</span>
-                    <input id="lab-proj-pdf" type="checkbox" class="tgl tgl-green">
-                </label>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 flex-wrap">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">نص مكتوب <input id="lab-proj-text" type="checkbox" class="tgl tgl-green"></label>
+                    <label class="mr-auto flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">إجباري <input id="lab-proj-req-text" type="checkbox" class="tgl tgl-red"></label>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 flex-wrap">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">ملف PDF <input id="lab-proj-pdf" type="checkbox" class="tgl tgl-green"></label>
+                    <label class="mr-auto flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">إجباري <input id="lab-proj-req-pdf" type="checkbox" class="tgl tgl-red"></label>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">نوع المشروع</label>
+                    <select id="lab-proj-mode" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"><option value="individual">فردي</option><option value="group">جماعي (بالمجموعات)</option></select></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">آخر موعد للتسليم (اختياري)</label>
+                    <input id="lab-proj-deadline" type="datetime-local" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-left"></div>
             </div>
             <p id="lab-proj-error" class="hidden text-rose-700 text-xs font-bold mb-2"></p>
             <div class="flex gap-2">
@@ -452,6 +463,34 @@
             </div>
         </div>
         <div id="lab-projects-list" class="max-w-2xl mx-auto space-y-3"></div>
+    </div>
+
+    <div id="lab-panel-subs" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-4 sm:p-5">
+            <h3 class="font-extrabold text-slate-900 text-base mb-3 flex items-center gap-2"><i data-lucide="inbox" class="w-5 h-5 text-primary-600"></i>التسليمات والتصحيح</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <select id="lab-subs-project" onchange="LabApp.subsProjectChange()" class="flex-1 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"></select>
+                <input id="lab-subs-search" type="text" oninput="LabApp.renderSubsList()" placeholder="بحث بالاسم أو الرقم..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+            </div>
+            <p class="text-[0.6875rem] text-slate-500 font-semibold mt-2">لما بتحفظ درجة، التسليم بيتقفل (الطالب مش هيقدر يعدل) إلا لو سمحت له بالتعديل تاني. الدرجة ممكن تزيد عن الكلية (بونص) أو تبقى بالسالب، وفيه خانة بونص/خصم منفصلة.</p>
+        </div>
+        <div id="lab-subs-list" class="space-y-3"></div>
+    </div>
+
+    <div id="lab-panel-groups" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-4 sm:p-5">
+            <h3 class="font-extrabold text-slate-900 text-base mb-1 flex items-center gap-2"><i data-lucide="users-round" class="w-5 h-5 text-primary-600"></i>مجموعات المشاريع الجماعية</h3>
+            <p class="text-xs text-slate-500 font-semibold mb-3">أي طالب يقدر يعمل مجموعة ويقبل طلبات الانضمام. المجموعة بتفضل "افتراضية" ومش بتقدر تسلم لحد ما تفعّلها إنت.</p>
+            <div class="flex items-center gap-2 flex-wrap">
+                <label class="text-xs font-bold text-slate-600">عدد الأعضاء من</label>
+                <input id="lab-grp-min" type="number" min="1" dir="ltr" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-center">
+                <label class="text-xs font-bold text-slate-600">إلى</label>
+                <input id="lab-grp-max" type="number" min="1" dir="ltr" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-center">
+                <button onclick="LabApp.saveGroupLimits()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">حفظ</button>
+                <span id="lab-grp-msg" class="text-xs font-bold text-emerald-700"></span>
+            </div>
+        </div>
+        <div id="lab-groups-list" class="space-y-3"></div>
     </div>
 
     <div id="lab-panel-attendance" class="hidden">
@@ -656,11 +695,11 @@ window.LabApp = (function () {
     let labApp = null, sdb = null, sauth = null, ddb = null;
     let scope = null;            // {doctorUid, subjectId, subjectName, id}
     let mode = null;             // 'student' | 'doctor'
-    let SETTINGS = { idMin: '', idMax: '', showGrades: false, attendanceMarks: 2 };
+    let SETTINGS = { idMin: '', idMax: '', showGrades: false, attendanceMarks: 2, groupsMin: 1, groupsMax: 5 };
     let currentStudent = null;
     let adminProjects = [], adminStudents = [], adminGrades = [], adminAtt = {};
     let editingProjectId = null;
-    let detailStudent = null, detailSubsCache = {};
+    let detailStudent = null, detailSubsCache = {}, adminGroupsCache = [];
 
     // ---------- أدوات عامة ----------
     const $ = (id) => document.getElementById(id);
@@ -696,6 +735,7 @@ window.LabApp = (function () {
     }
 
     // ---------- النطاق (دكتور + مادة) ----------
+    function gtot(g) { return Number((g && g.value) || 0) + Number((g && g.bonus) || 0); }
     function scopeId() { return scope.id; }
     function db() { return mode === 'doctor' ? ddb : sdb; }
     function col(name) { return db().collection('labScopes').doc(scopeId()).collection(name); }
@@ -728,6 +768,11 @@ window.LabApp = (function () {
             }
             const gr = await col('grades').where('sid', '==', id).get();
             for (const doc of gr.docs) await doc.ref.delete().catch(() => {});
+            try {
+                const gq = await col('groups').where('members', 'array-contains', id).get();
+                for (const d of gq.docs) { const g = d.data(); const i = (g.members || []).indexOf(id); if (i < 0) continue; if (g.creator === id) { await d.ref.delete().catch(() => {}); continue; } const m = g.members.slice(), n = (g.names || []).slice(); m.splice(i, 1); n.splice(i, 1); await d.ref.update({ members: m, names: n }).catch(() => {}); }
+                const rq = await col('groupReqs').where('sid', '==', id).get(); for (const d of rq.docs) await d.ref.delete().catch(() => {});
+            } catch (e) {}
             const at = await col('attendance').where('sid', '==', id).get().catch(() => null);
             if (at) for (const doc of at.docs) await doc.ref.delete().catch(() => {});
         },
@@ -745,6 +790,8 @@ window.LabApp = (function () {
             }
             const gr = await col('grades').where('pid', '==', id).get();
             for (const doc of gr.docs) await doc.ref.delete().catch(() => {});
+            const ms = await col('subMeta').where('pid', '==', id).get();
+            for (const doc of ms.docs) await doc.ref.delete().catch(() => {});
         },
         async getSub(sid, pid) {
             const ref = col('subs').doc(sid + '_' + pid);
@@ -777,11 +824,37 @@ window.LabApp = (function () {
         async setGrade(sid, pid, value) {
             const ref = col('grades').doc(sid + '_' + pid);
             if (value === null || value === '') await ref.delete().catch(() => {});
-            else await ref.set({ sid: String(sid), pid, value: Number(value) });
+            else await ref.set({ sid: String(sid), pid, value: Number(value) }, { merge: true });
+        },
+        // درجة كاملة: value (اختيارية) + bonus (بونص/خصم) + comment (تعليق) + gid (لو جماعي)
+        async setGradeFull(sid, pid, g) {
+            const ref = col('grades').doc(sid + '_' + pid);
+            const has = (g.value !== null && g.value !== undefined) || (g.bonus !== null && g.bonus !== undefined && g.bonus !== 0) || (g.comment && g.comment.length);
+            if (!has) { await ref.delete().catch(() => {}); return; }
+            const d = { sid: String(sid), pid, value: (g.value === null || g.value === undefined) ? 0 : Number(g.value), bonus: Number(g.bonus || 0), comment: g.comment || '' };
+            if (g.gid) d.gid = g.gid;
+            await ref.set(d);
+        },
+        async getGradesFull(sid) {
+            const q = await col('grades').where('sid', '==', String(sid)).get();
+            const out = {}; q.docs.forEach(d => { out[d.data().pid] = d.data(); }); return out;
         },
         async getGradesForStudent(sid) {
             const q = await col('grades').where('sid', '==', String(sid)).get();
-            const out = {}; q.docs.forEach(d => { out[d.data().pid] = d.data().value; }); return out;
+            const out = {}; q.docs.forEach(d => { out[d.data().pid] = gtot(d.data()); }); return out;
+        },
+        async getMeta(owner, pid) { const s = await col('subMeta').doc(owner + '_' + pid).get(); return s.exists ? s.data() : null; },
+        async saveMeta(owner, pid, p) { await col('subMeta').doc(owner + '_' + pid).set(Object.assign({ owner: String(owner), pid }, p), { merge: true }); },
+        async getSubNoPdf(owner, pid) { const s = await col('subs').doc(owner + '_' + pid).get(); return s.exists ? s.data() : null; },
+        async deleteOwnerSubs(owner) {
+            const subs = await col('subs').where('sid', '==', String(owner)).get();
+            for (const doc of subs.docs) {
+                const blobs = await doc.ref.collection('blobs').get();
+                for (const b of blobs.docs) await b.ref.delete().catch(() => {});
+                await doc.ref.delete().catch(() => {});
+            }
+            const ms = await col('subMeta').where('owner', '==', String(owner)).get();
+            for (const d of ms.docs) await d.ref.delete().catch(() => {});
         },
         async listAllGrades() { const q = await col('grades').get(); return q.docs.map(d => d.data()); },
         async attMark(sid, name, date) {
@@ -978,6 +1051,8 @@ window.LabApp = (function () {
             projects.forEach(p => { total += Number(grades[p.id] || 0); maxTotal += Number(p.total || 0); });
             $('lab-st-total').textContent = total + ' من ' + maxTotal;
         }
+        await loadGroupsState();
+        renderStudentGroups(projects);
         // بوابة الحضور (للطالب اللي عنده تصريح)
         const wrap = $('lab-student-projects'); wrap.innerHTML = '';
         if (st.canScan) {
@@ -991,54 +1066,80 @@ window.LabApp = (function () {
             wrap.appendChild(gate);
         }
         // المشاريع
+        studentProjects = projects;
         if (!projects.length) {
             wrap.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 text-center text-sm font-bold text-slate-500">الدكتور لسه مضيفش مشاريع للمادة دي.</div>';
         }
+        studentProjects = projects;
+        const fullG = await DB.getGradesFull(st.id);
         for (const p of projects) {
-            const sub = await DB.getSub(st.id, p.id);
-            wrap.appendChild(studentProjectCard(p, sub, grades[p.id], show));
+            const own = subOwnerFor(p);
+            const sub = own ? await DB.getSub(own, p.id) : null;
+            const meta = own ? await DB.getMeta(own, p.id) : null;
+            wrap.appendChild(studentProjectCard(p, sub, fullG[p.id], show, meta));
         }
         refreshIcons();
     }
 
-    function studentProjectCard(p, sub, grade, showGrade) {
+    function studentProjectCard(p, sub, grade, showGrade, meta) {
         sub = sub || { images: [], text: '', pdf: '' };
+        const isGroup = p.mode === 'group';
+        const st = editState(p, meta);
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-6';
+        const nImg = Number(p.needImages || 0);
         const req = [];
-        if (Number(p.needImages) > 0) req.push(Number(p.needImages) === 1 ? 'صورة واحدة' : 'صورتين');
-        if (p.needText) req.push('نص مكتوب');
-        if (p.needPdf) req.push('ملف PDF');
+        if (nImg > 0) req.push(nImg + ' صور' + (p.reqImages ? ' (إجباري)' : ' (اختياري)'));
+        if (p.needText) req.push('نص مكتوب' + (p.reqText ? ' (إجباري)' : ' (اختياري)'));
+        if (p.needPdf) req.push('ملف PDF' + (p.reqPdf ? ' (إجباري)' : ' (اختياري)'));
         let html = '<div class="flex items-start justify-between gap-3 mb-1">';
-        html += '<div class="min-w-0"><h3 class="font-extrabold text-slate-900 text-base break-words">' + esc(p.name) + '</h3>';
-        html += '<p class="text-[0.6875rem] text-slate-500 font-semibold mt-0.5">الدرجة: من ' + esc(p.total) + (req.length ? ' · المطلوب: ' + esc(req.join(' + ')) : '') + '</p></div>';
-        if (showGrade) html += '<div class="shrink-0 bg-primary-50 border border-primary-100 rounded-xl px-3 py-2 text-center"><p class="text-[0.625rem] font-bold text-slate-500">درجتك</p><p class="text-base font-extrabold text-primary-700" dir="ltr">' + (grade != null ? esc(grade) : '—') + ' / ' + esc(p.total) + '</p></div>';
-        html += '</div><div class="space-y-3 mt-3">';
-        for (let i = 0; i < Number(p.needImages || 0); i++) {
+        html += '<div class="min-w-0"><h3 class="font-extrabold text-slate-900 text-base break-words">' + esc(p.name) + ' <span class="text-[0.6875rem] font-bold px-2 py-0.5 rounded-full align-middle ' + (isGroup ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600') + '">' + (isGroup ? 'جماعي' : 'فردي') + '</span></h3>';
+        html += '<p class="text-[0.6875rem] text-slate-500 font-semibold mt-0.5">الدرجة: من ' + esc(p.total) + (req.length ? ' · المطلوب: ' + esc(req.join(' + ')) : '') + '</p>';
+        if (p.deadline) html += '<p class="text-[0.6875rem] font-bold mt-0.5 ' + (Date.now() > p.deadline ? 'text-rose-700' : 'text-amber-700') + '">آخر موعد: ' + esc(fmtDeadline(p.deadline)) + '</p>';
+        html += '</div>';
+        if (showGrade && grade) html += '<div class="shrink-0 bg-primary-50 border border-primary-100 rounded-xl px-3 py-2 text-center"><p class="text-[0.625rem] font-bold text-slate-500">درجتك</p><p class="text-base font-extrabold text-primary-700" dir="ltr">' + esc(gtot(grade)) + '</p>'
+            + (Number(grade.bonus || 0) ? '<p class="text-[0.625rem] font-bold text-slate-500" dir="ltr">(' + esc(grade.value || 0) + ' ' + (Number(grade.bonus) > 0 ? '+' : '-') + ' ' + esc(Math.abs(Number(grade.bonus))) + ')</p>' : '') + '</div>';
+        html += '</div>';
+        if (showGrade && grade && grade.comment) html += '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-700 whitespace-pre-wrap mb-2"><span class="font-extrabold">تعليق الدكتور:</span> ' + esc(grade.comment) + '</div>';
+        if (isGroup && myGroup) html += '<p class="text-[0.6875rem] font-bold text-indigo-700 mb-2">التسليم باسم مجموعتك: ' + esc(myGroup.name) + '</p>';
+        if (!st.ok) {
+            const msg = { group: 'المشروع ده جماعي. لازم تكون عضو في مجموعة الدكتور فعّلها عشان تسلم. شوف قسم المجموعات فوق.', locked: 'التسليم اتصحح واتقفل. لو محتاج تعدل كلم الدكتور.', deadline: 'عدّى الموعد النهائي، التسليم اتقفل.' }[st.reason];
+            html += '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-600 mb-2">' + esc(msg) + '</div>';
+        }
+        if (isGroup && !myGroup) { card.innerHTML = html; return card; }
+        const dis = st.ok ? '' : ' disabled';
+        const owner = subOwnerFor(p);
+        html += '<div class="space-y-3 mt-3">';
+        for (let i = 0; i < nImg; i++) {
             const has = sub.images && sub.images[i];
             html += '<div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">';
             html += has
                 ? '<img src="' + sub.images[i] + '" class="lab-thumb" onclick="LabApp.viewImage(this.src)" alt="">'
                 : '<div class="w-[72px] h-[72px] rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400"><i data-lucide="image" class="w-6 h-6"></i></div>';
-            html += '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-slate-700">صورة ' + (i + 1) + '</p><p class="text-[0.6875rem] text-slate-500 font-semibold">' + (has ? 'اترفعت. تقدر تغيرها أو تمسحها.' : 'لسه ما اترفعتش') + '</p></div>';
-            html += '<label class="cursor-pointer bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">' + (has ? 'تغيير' : 'رفع') + '<input type="file" accept="image/*" class="hidden" onchange="LabApp.uploadProjectImage(this,\'' + p.id + '\',' + i + ')"></label>';
-            if (has) html += '<button onclick="LabApp.deleteProjectImage(\'' + p.id + '\',' + i + ')" class="text-rose-700 hover:text-rose-800 text-xs font-bold underline shrink-0">مسح</button>';
+            html += '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-slate-700">صورة ' + (i + 1) + '</p><p class="text-[0.6875rem] text-slate-500 font-semibold">' + (has ? (st.ok ? 'اترفعت. تقدر تغيرها أو تمسحها.' : 'اترفعت.') : 'لسه ما اترفعتش.') + '</p></div>';
+            if (st.ok) {
+                html += '<label class="cursor-pointer bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">' + (has ? 'تغيير' : 'رفع') + '<input type="file" accept="image/*" class="hidden" onchange="LabApp.uploadProjectImage(this,\'' + p.id + '\',' + i + ')"></label>';
+                if (has) html += '<button onclick="LabApp.deleteProjectImage(\'' + p.id + '\',' + i + ')" class="text-rose-700 hover:text-rose-800 text-xs font-bold underline shrink-0">مسح</button>';
+            }
             html += '</div>';
         }
         if (p.needText) {
             html += '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3">';
             html += '<p class="text-xs font-bold text-slate-700 mb-2">النص المطلوب</p>';
-            html += '<textarea id="lab-ptext-' + p.id + '" rows="4" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" placeholder="اكتب هنا...">' + esc(sub.text || '') + '</textarea>';
-            html += '<button onclick="LabApp.saveProjectText(\'' + p.id + '\')" class="mt-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">حفظ النص</button>';
+            html += '<textarea id="lab-ptext-' + p.id + '" rows="4"' + dis + ' class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" placeholder="اكتب هنا...">' + esc(sub.text || '') + '</textarea>';
+            if (st.ok) html += '<button onclick="LabApp.saveProjectText(\'' + p.id + '\')" class="mt-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">حفظ النص</button>';
             html += '</div>';
         }
         if (p.needPdf) {
+            const hasPdf = !!sub.pdf || Number(sub.pdfChunks || 0) > 0;
             html += '<div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">';
             html += '<div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>';
-            html += '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-slate-700">ملف PDF</p><p class="text-[0.6875rem] text-slate-500 font-semibold">' + (sub.pdf ? 'اترفع. الحد الأقصى 4 ميجا.' : 'لسه ما اترفعش. الحد الأقصى 4 ميجا.') + '</p></div>';
-            if (sub.pdf) html += '<button onclick="LabApp.viewProjectPdf(\'' + p.id + '\')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">فتح</button>';
-            html += '<label class="cursor-pointer bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">' + (sub.pdf ? 'تغيير' : 'رفع') + '<input type="file" accept="application/pdf,.pdf" class="hidden" onchange="LabApp.uploadProjectPdf(this,\'' + p.id + '\')"></label>';
-            if (sub.pdf) html += '<button onclick="LabApp.deleteProjectPdf(\'' + p.id + '\')" class="text-rose-700 hover:text-rose-800 text-xs font-bold underline shrink-0">مسح</button>';
+            html += '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-slate-700">ملف PDF</p><p class="text-[0.6875rem] text-slate-500 font-semibold">' + (hasPdf ? 'اترفع. الحد الأقصى 4 ميجا.' : 'لسه ما اترفعش. الحد الأقصى 4 ميجا.') + '</p></div>';
+            if (hasPdf) html += '<button onclick="LabApp.viewProjectPdf(\'' + p.id + '\')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">فتح</button>';
+            if (st.ok) {
+                html += '<label class="cursor-pointer bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">' + (hasPdf ? 'تغيير' : 'رفع') + '<input type="file" accept="application/pdf,.pdf" class="hidden" onchange="LabApp.uploadProjectPdf(this,\'' + p.id + '\')"></label>';
+                if (hasPdf) html += '<button onclick="LabApp.deleteProjectPdf(\'' + p.id + '\')" class="text-rose-700 hover:text-rose-800 text-xs font-bold underline shrink-0">مسح</button>';
+            }
             html += '</div>';
         }
         html += '</div>';
@@ -1096,53 +1197,76 @@ window.LabApp = (function () {
     // mediaPutPdf: ترجع data URL (التقسيم لـ blobs بيتم جوه DB.saveSub)
     async function mediaPutPdf(sid, pid, file) { return await readFileDataUrl(file); }
 
+    // ---------- التسليم: المالك (طالب أو مجموعة) + القفل + الموعد ----------
+    let studentProjects = [], myGroup = null, allGroups = [], myReqs = [], incomingReqs = [];
+    function fmtDeadline(ms) { try { return new Date(ms).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return new Date(ms).toString(); } }
+    function getProject(pid) { return studentProjects.find(x => x.id === pid); }
+    function subOwnerFor(p) { return p.mode === 'group' ? (myGroup ? myGroup.id : null) : String(currentStudent.id); }
+    function editState(p, meta) {
+        if (p.mode === 'group' && !myGroup) return { ok: false, reason: 'group' };
+        if (meta && meta.locked) return { ok: false, reason: 'locked' };
+        if (p.deadline && Date.now() > p.deadline && !(meta && meta.reopened)) return { ok: false, reason: 'deadline' };
+        return { ok: true };
+    }
+    const EDIT_MSG = { group: 'لازم تكون في مجموعة مفعّلة الأول.', locked: 'التسليم اتصحح واتقفل.', deadline: 'عدّى الموعد النهائي.' };
+    // بيحفظ جزء من التسليم + ملخصه الخفيف (subMeta) لو مسموح
+    async function studentSave(pid, payload) {
+        const p = getProject(pid); if (!p) return false;
+        const owner = subOwnerFor(p);
+        const meta = owner ? await DB.getMeta(owner, pid) : null;
+        const st = editState(p, meta);
+        if (!st.ok) { toast(EDIT_MSG[st.reason] || 'مش مسموح التعديل.', 'error'); return false; }
+        const prev = (await DB.getSubNoPdf(owner, pid)) || { images: [], text: '' };
+        await DB.saveSub(owner, pid, payload);
+        const m = Object.assign({}, prev, payload);
+        const hasPdf = payload.pdf !== undefined ? !!payload.pdf : (!!prev.pdf || Number(prev.pdfChunks || 0) > 0);
+        await DB.saveMeta(owner, pid, { imgs: (m.images || []).filter(Boolean).length, hasText: !!String(m.text || '').trim(), hasPdf, ts: Date.now() });
+        return true;
+    }
     async function uploadProjectImage(input, pid, idx) {
         const f = input.files && input.files[0]; if (!f) return;
         try {
-            const data = await mediaPutImage(currentStudent.id, pid, idx, f);
-            const sub = await DB.getSub(currentStudent.id, pid) || { images: [] };
+            const p = getProject(pid); const owner = p && subOwnerFor(p);
+            const data = await mediaPutImage(owner, pid, idx, f);
+            const sub = (owner && await DB.getSubNoPdf(owner, pid)) || { images: [] };
             const images = sub.images ? sub.images.slice() : [];
             images[idx] = data;
-            await DB.saveSub(currentStudent.id, pid, { images });
-            toast('اترفعت الصورة.');
-            renderStudentHome();
+            if (await studentSave(pid, { images })) { toast('اترفعت الصورة.'); renderStudentHome(); }
         } catch (e) { toast('الصورة ما اترفعتش. جرب صورة أصغر.', 'error'); }
         input.value = '';
     }
     async function deleteProjectImage(pid, idx) {
         if (!confirm('تمسح الصورة دي؟')) return;
-        const sub = await DB.getSub(currentStudent.id, pid) || { images: [] };
+        const p = getProject(pid); const owner = p && subOwnerFor(p); if (!owner) return;
+        const sub = (await DB.getSubNoPdf(owner, pid)) || { images: [] };
         const images = sub.images ? sub.images.slice() : [];
         images.splice(idx, 1);
-        await DB.saveSub(currentStudent.id, pid, { images });
-        renderStudentHome();
+        try { if (await studentSave(pid, { images })) renderStudentHome(); } catch (e) { toast('ما اتمسحتش.', 'error'); }
     }
     async function saveProjectText(pid) {
         const text = $('lab-ptext-' + pid).value;
-        await DB.saveSub(currentStudent.id, pid, { text });
-        toast('اتحفظ النص.');
+        try { if (await studentSave(pid, { text })) toast('اتحفظ النص.'); } catch (e) { toast('النص ما اتحفظش.', 'error'); }
     }
     async function uploadProjectPdf(input, pid) {
         const f = input.files && input.files[0]; if (!f) return;
         if (f.size > 4 * 1024 * 1024) { toast('الملف أكبر من 4 ميجا. صغّره وارفعه تاني.', 'error'); input.value = ''; return; }
         try {
-            const data = await mediaPutPdf(currentStudent.id, pid, f);
-            await DB.saveSub(currentStudent.id, pid, { pdf: data });
-            toast('اترفع ملف الـ PDF.');
-            renderStudentHome();
+            const data = await mediaPutPdf(subOwnerFor(getProject(pid)), pid, f);
+            if (await studentSave(pid, { pdf: data })) { toast('اترفع ملف الـ PDF.'); renderStudentHome(); }
         } catch (e) { toast('الملف ما اترفعش. جرب ملف أصغر.', 'error'); }
         input.value = '';
     }
     async function deleteProjectPdf(pid) {
         if (!confirm('تمسح ملف الـ PDF؟')) return;
-        await DB.saveSub(currentStudent.id, pid, { pdf: '' });
-        renderStudentHome();
+        try { if (await studentSave(pid, { pdf: '' })) renderStudentHome(); } catch (e) { toast('ما اتمسحش.', 'error'); }
     }
     async function viewProjectPdf(pid) {
-        const sub = await DB.getSub(currentStudent.id, pid);
+        const p = getProject(pid); const owner = p && subOwnerFor(p); if (!owner) return;
+        const sub = await DB.getSub(owner, pid);
         if (!sub || !sub.pdf) return;
         openPdfDataUrl(sub.pdf);
     }
+
     function openPdfDataUrl(dataUrl) {
         const bin = atob(dataUrl.split(',')[1]);
         const arr = new Uint8Array(bin.length);
@@ -1168,10 +1292,19 @@ window.LabApp = (function () {
         const needImages = Number($('lab-proj-images').value);
         const needText = $('lab-proj-text').checked;
         const needPdf = $('lab-proj-pdf').checked;
+        const mode = $('lab-proj-mode').value === 'group' ? 'group' : 'individual';
+        const dl = $('lab-proj-deadline').value;
+        const deadline = dl ? new Date(dl).getTime() : 0;
         if (!name) { setBox('lab-proj-error', 'اكتب اسم المشروع.'); return; }
         if (!total || total < 1) { setBox('lab-proj-error', 'اكتب الدرجة الكلية للمشروع (رقم أكبر من صفر).'); return; }
         if (!needImages && !needText && !needPdf) { setBox('lab-proj-error', 'حدد المطلوب من الطالب: صور أو نص أو PDF على الأقل واحد.'); return; }
-        const data = { name, total, needImages, needText, needPdf };
+        if (dl && isNaN(deadline)) { setBox('lab-proj-error', 'الموعد النهائي مش صحيح.'); return; }
+        const data = {
+            name, total, needImages, needText, needPdf, mode, deadline,
+            reqImages: needImages > 0 && $('lab-proj-req-images').checked,
+            reqText: needText && $('lab-proj-req-text').checked,
+            reqPdf: needPdf && $('lab-proj-req-pdf').checked
+        };
         if (editingProjectId) {
             await DB.updateProject(editingProjectId, data);
             toast('اتعدل المشروع.');
@@ -1184,27 +1317,35 @@ window.LabApp = (function () {
         adminProjects = await DB.listProjects();
         renderProjectsList();
     }
+
     function resetProjectForm() {
         editingProjectId = null;
         $('lab-proj-name').value = ''; $('lab-proj-total').value = '';
         $('lab-proj-images').value = '0'; $('lab-proj-text').checked = false; $('lab-proj-pdf').checked = false;
+        $('lab-proj-req-images').checked = false; $('lab-proj-req-text').checked = false; $('lab-proj-req-pdf').checked = false;
+        $('lab-proj-mode').value = 'individual'; $('lab-proj-deadline').value = '';
         $('lab-proj-form-title').innerHTML = '<i data-lucide="folder-plus" class="w-5 h-5 text-primary-600"></i>إضافة مشروع جديد';
         $('lab-proj-save-btn').textContent = 'إضافة المشروع';
         $('lab-proj-cancel-btn').classList.add('hidden');
         setBox('lab-proj-error', '');
         refreshIcons();
     }
+
     function editProject(id) {
         const p = adminProjects.find(x => x.id === id); if (!p) return;
         editingProjectId = id;
         $('lab-proj-name').value = p.name; $('lab-proj-total').value = p.total;
         $('lab-proj-images').value = String(p.needImages || 0); $('lab-proj-text').checked = !!p.needText; $('lab-proj-pdf').checked = !!p.needPdf;
+        $('lab-proj-req-images').checked = !!p.reqImages; $('lab-proj-req-text').checked = !!p.reqText; $('lab-proj-req-pdf').checked = !!p.reqPdf;
+        $('lab-proj-mode').value = p.mode === 'group' ? 'group' : 'individual';
+        if (p.deadline) { const d = new Date(p.deadline); const z = n => String(n).padStart(2, '0'); $('lab-proj-deadline').value = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); } else $('lab-proj-deadline').value = '';
         $('lab-proj-form-title').innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-amber-600"></i>تعديل مشروع';
         $('lab-proj-save-btn').textContent = 'حفظ التعديل';
         $('lab-proj-cancel-btn').classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         refreshIcons();
     }
+
     async function deleteProject(id) {
         const p = adminProjects.find(x => x.id === id); if (!p) return;
         if (!confirm('حذف مشروع "' + p.name + '"؟ هيتحذف معاه كل ملفات ودرجات الطلاب فيه.')) return;
@@ -1222,14 +1363,14 @@ window.LabApp = (function () {
         }
         adminProjects.forEach(p => {
             const req = [];
-            if (Number(p.needImages) > 0) req.push(Number(p.needImages) === 1 ? 'صورة' : 'صورتين');
-            if (p.needText) req.push('نص');
-            if (p.needPdf) req.push('PDF');
+            if (Number(p.needImages) > 0) req.push(p.needImages + ' صور' + (p.reqImages ? '*' : ''));
+            if (p.needText) req.push('نص' + (p.reqText ? '*' : ''));
+            if (p.needPdf) req.push('PDF' + (p.reqPdf ? '*' : ''));
             const d = document.createElement('div');
             d.className = 'bg-white rounded-2xl border border-slate-200 shadow-xl p-4 flex items-center gap-3';
             d.innerHTML = '<div class="w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-700 shrink-0"><i data-lucide="folder" class="w-5 h-5"></i></div>'
                 + '<div class="flex-1 min-w-0"><p class="font-extrabold text-slate-900 text-sm break-words">' + esc(p.name) + '</p>'
-                + '<p class="text-[0.6875rem] text-slate-500 font-semibold">من ' + esc(p.total) + ' درجة · المطلوب: ' + esc(req.join(' + ')) + '</p></div>'
+                + '<p class="text-[0.6875rem] text-slate-500 font-semibold">من ' + esc(p.total) + ' درجة · ' + (p.mode === 'group' ? 'جماعي' : 'فردي') + ' · المطلوب: ' + esc(req.join(' + ')) + (p.deadline ? ' · آخر موعد: ' + esc(fmtDeadline(p.deadline)) : '') + '</p></div>'
                 + '<button onclick="LabApp.editProject(\'' + p.id + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">تعديل</button>'
                 + '<button onclick="LabApp.deleteProject(\'' + p.id + '\')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold px-3 py-2 rounded-lg transition shrink-0">حذف</button>';
             wrap.appendChild(d);
@@ -1247,7 +1388,7 @@ window.LabApp = (function () {
     }
     function studentTotal(sid) {
         let t = (adminAtt[String(sid)] || []).length * Number(SETTINGS.attendanceMarks || 0);
-        adminGrades.forEach(g => { if (g.sid === String(sid)) t += Number(g.value || 0); });
+        adminGrades.forEach(g => { if (g.sid === String(sid)) t += gtot(g); });
         return t;
     }
     async function renderStudentsTable() {
@@ -1292,6 +1433,8 @@ window.LabApp = (function () {
         if (!s) { toast('الطالب ده مش موجود.', 'error'); return; }
         detailStudent = s; detailSubsCache = {};
         const grades = await DB.getGradesForStudent(s.id);
+        const fullGrades = await DB.getGradesFull(s.id);
+        let sGroup = null; try { const gq = await col('groups').where('members', 'array-contains', String(s.id)).get(); gq.docs.forEach(d => { if (d.data().status === 'active') sGroup = Object.assign({ id: d.id }, d.data()); }); } catch (e) {}
         const dates = await DB.attDatesFor(s.id);
         adminProjects = await DB.listProjects();
         // الرقم القومي: للدكتور بس
@@ -1320,14 +1463,13 @@ window.LabApp = (function () {
             + '</div>';
         if (!adminProjects.length) html += '<p class="text-xs font-bold text-slate-500 text-center py-2">لسه مفيش مشاريع متضافة.</p>';
         for (const p of adminProjects) {
-            const sub = await DB.getSub(s.id, p.id);
+            const own = p.mode === 'group' ? (sGroup ? sGroup.id : null) : String(s.id);
+            const sub = own ? await DB.getSub(own, p.id) : null;
             detailSubsCache[p.id] = sub || null;
-            const g = grades[p.id];
+            const g = fullGrades[p.id];
             html += '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4">'
                 + '<div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><p class="font-extrabold text-slate-900 text-sm break-words">' + esc(p.name) + '</p>'
-                + '<div class="flex items-center gap-1.5 shrink-0"><input id="lab-grade-' + p.id + '" type="number" min="0" max="' + esc(p.total) + '" dir="ltr" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-center" placeholder="درجة" value="' + (g != null ? esc(g) : '') + '">'
-                + '<span class="text-xs font-bold text-slate-500">من ' + esc(p.total) + '</span>'
-                + '<button onclick="LabApp.saveGrade(\'' + s.id + '\',\'' + p.id + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">حفظ</button></div></div>';
+                + '<div class="text-xs font-bold text-slate-600">' + (p.mode === 'group' ? 'جماعي' + (sGroup ? ' (' + esc(sGroup.name) + ')' : ' (مفيش مجموعة مفعّلة)') : 'فردي') + ' · الدرجة: <span dir="ltr" class="text-emerald-700">' + (g ? esc(gtot(g)) : '-') + ' / ' + esc(p.total) + '</span>' + (g && Number(g.bonus || 0) ? ' <span dir="ltr">(بونص/خصم ' + esc(g.bonus) + ')</span>' : '') + ' · التصحيح من تبويب "التسليمات"</div></div>' + (g && g.comment ? '<p class="text-[0.6875rem] font-semibold text-slate-600 mb-2">التعليق: ' + esc(g.comment) + '</p>' : '');
             let files = '';
             if (Number(p.needImages) > 0) {
                 for (let i = 0; i < Number(p.needImages); i++) {
@@ -1360,21 +1502,8 @@ window.LabApp = (function () {
         if (s) s.canScan = !!on;
         toast(on ? 'اتفتح تصريح الحضور للطالب.' : 'اتقفل تصريح الحضور.');
     }
-    async function saveGrade(sid, pid) {
-        const inp = $('lab-grade-' + pid);
-        const p = adminProjects.find(x => x.id === pid);
-        const v = inp.value.trim();
-        if (v === '') { await DB.setGrade(sid, pid, null); toast('اتمسحت الدرجة.'); }
-        else {
-            const n = Number(v);
-            if (isNaN(n) || n < 0) { toast('اكتب درجة صحيحة.', 'error'); return; }
-            if (p && n > Number(p.total)) { toast('الدرجة أكبر من الكلية (' + p.total + ').', 'error'); return; }
-            await DB.setGrade(sid, pid, n);
-            toast('اتحفظت الدرجة.');
-        }
-        await ensureAdminCaches();
-        renderStudentsTable();
-    }
+
+
     async function viewAdminPdf(pid) {
         const sub = detailSubsCache[pid];
         if (sub && sub.pdf) openPdfDataUrl(sub.pdf);
@@ -1544,7 +1673,7 @@ window.LabApp = (function () {
                 const row = [String(s.id), s.name, natMap[String(s.id)] || '', s.email || '', attCount, attMarks];
                 adminProjects.forEach(p => {
                     const g = adminGrades.find(x => x.sid === String(s.id) && x.pid === p.id);
-                    const v = g ? Number(g.value) : '';
+                    const v = g ? gtot(g) : '';
                     if (v !== '') projSum += Number(v);
                     row.push(v);
                 });
@@ -1564,17 +1693,292 @@ window.LabApp = (function () {
     // التنقل داخل المعمل + الواجهة العامة
     // =========================================================================
     function showAdminTab(t) {
-        ['projects', 'attendance', 'students', 'settings'].forEach(x => {
+        ['projects', 'subs', 'groups', 'attendance', 'students', 'settings'].forEach(x => {
             $('lab-panel-' + x).classList.toggle('hidden', x !== t);
             const b = $('lab-atab-' + x);
             b.classList.toggle('bg-white', x === t);
             b.classList.toggle('text-slate-700', x === t);
             b.classList.toggle('text-slate-600', x !== t);
         });
+        if (t === 'subs') { fillSubsProjects(); subsProjectChange(); }
+        if (t === 'groups') renderGroupsPanel();
         if (t === 'attendance') renderAttendancePanel();
         if (t === 'students') renderStudentsTable();
         if (t === 'settings') fillSettingsPanel();
         refreshIcons();
+    }
+
+
+    // =========================================================================
+    // المجموعات: جانب الطالب
+    // =========================================================================
+    async function loadGroupsState() {
+        const me = String(currentStudent.id);
+        myGroup = null; allGroups = []; myReqs = []; incomingReqs = [];
+        try {
+            const gq = await col('groups').get();
+            allGroups = gq.docs.map(d => Object.assign({ id: d.id }, d.data()));
+            myGroup = allGroups.find(g => g.status === 'active' && (g.members || []).indexOf(me) >= 0) || null;
+            const r1 = await col('groupReqs').where('sid', '==', me).get(); myReqs = r1.docs.map(d => d.data());
+            const r2 = await col('groupReqs').where('creator', '==', me).get(); incomingReqs = r2.docs.map(d => d.data()).filter(r => r.status === 'pending');
+        } catch (e) {}
+    }
+    function newGroupId() { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let r = 'G'; for (let i = 0; i < 10; i++) r += a[Math.floor(Math.random() * a.length)]; return r; }
+    function renderStudentGroups(projects) {
+        const box = $('lab-student-groups'); if (!box) return;
+        const hasGroupProj = (projects || []).some(p => p.mode === 'group');
+        box.classList.toggle('hidden', !hasGroupProj);
+        box.innerHTML = '';
+        if (!hasGroupProj) return;
+        const me = String(currentStudent.id);
+        const max = Number(SETTINGS.groupsMax || 5), min = Number(SETTINGS.groupsMin || 1);
+        const stLabel = { virtual: 'افتراضية (مستنية تفعيل الدكتور)', active: 'مفعّلة', rejected: 'مرفوضة من الدكتور' };
+        let h = '<div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-xl p-5 sm:p-6 space-y-3">';
+        h += '<div class="flex items-center gap-2"><i data-lucide="users-round" class="w-5 h-5 text-indigo-600"></i><h3 class="font-extrabold text-slate-900 text-base">المجموعات</h3></div>';
+        h += '<p class="text-[0.6875rem] text-slate-500 font-semibold">المشروع الجماعي بيتسلم باسم المجموعة. عدد الأعضاء من ' + min + ' إلى ' + max + '. المجموعة ما تقدرش تسلم إلا لما الدكتور يفعّلها.</p>';
+        if (myGroup) {
+            h += '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-sm font-extrabold text-emerald-800">مجموعتك: ' + esc(myGroup.name) + ' (مفعّلة)</p><p class="text-xs font-semibold text-slate-700 mt-1">الأعضاء: ' + (myGroup.names || []).map(esc).join('، ') + '</p></div>';
+        } else {
+            const own = allGroups.find(g => g.creator === me && g.status !== 'rejected');
+            if (!own) {
+                h += '<div class="flex gap-2"><input id="lab-grp-newname" type="text" maxlength="40" placeholder="اسم المجموعة" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold"><button onclick="LabApp.createGroup()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 rounded-xl transition shrink-0">إنشاء مجموعة</button></div>';
+            }
+            const incoming = incomingReqs;
+            if (incoming.length) {
+                h += '<div class="space-y-2"><p class="text-xs font-extrabold text-slate-800">طلبات انضمام لمجموعتك</p>';
+                incoming.forEach(r => {
+                    h += '<div class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5"><span class="flex-1 min-w-0 text-xs font-bold text-slate-800 break-words">' + esc(r.name) + ' <span dir="ltr" class="text-slate-500">(' + esc(r.sid) + ')</span></span>'
+                        + '<button onclick="LabApp.respondReq(\'' + r.gid + '\',\'' + esc(r.sid) + '\',true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0">قبول</button>'
+                        + '<button onclick="LabApp.respondReq(\'' + r.gid + '\',\'' + esc(r.sid) + '\',false)" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0">رفض</button></div>';
+                });
+                h += '</div>';
+            }
+            const open = allGroups.filter(g => g.status !== 'active');
+            if (!open.length) h += '<p class="text-xs font-bold text-slate-500">لسه مفيش مجموعات. اعمل أول مجموعة.</p>';
+            open.forEach(g => {
+                const isMember = (g.members || []).indexOf(me) >= 0;
+                const rq = myReqs.find(r => r.gid === g.id);
+                const full = (g.members || []).length >= max;
+                let act = '';
+                if (g.creator === me) act = '<button onclick="LabApp.deleteMyGroup(\'' + g.id + '\')" class="text-rose-700 text-xs font-bold underline shrink-0">مسح المجموعة</button>';
+                else if (isMember) act = '<span class="text-xs font-bold text-slate-500 shrink-0">أنت عضو</span>';
+                else if (rq && rq.status === 'pending') act = '<span class="text-xs font-bold text-amber-700 shrink-0">طلبك مستني</span>';
+                else if (full) act = '<span class="text-xs font-bold text-slate-400 shrink-0">مكتملة</span>';
+                else if (g.status === 'rejected') act = '<span class="text-xs font-bold text-slate-400 shrink-0">مرفوضة</span>';
+                else act = '<button onclick="LabApp.requestJoin(\'' + g.id + '\')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0">' + (rq && rq.status === 'rejected' ? 'اطلب تاني' : 'طلب انضمام') + '</button>';
+                h += '<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="flex-1 min-w-0"><p class="text-xs font-extrabold text-slate-900 break-words">' + esc(g.name) + ' <span class="font-bold text-slate-500">(' + (g.members || []).length + '/' + max + ')</span></p><p class="text-[0.6875rem] font-semibold text-slate-500 break-words">' + (g.names || []).map(esc).join('، ') + ' · ' + esc(stLabel[g.status] || '') + '</p></div>' + act + '</div>';
+            });
+        }
+        h += '</div>';
+        box.innerHTML = h;
+        refreshIcons();
+    }
+    async function createGroup() {
+        const name = ($('lab-grp-newname').value || '').trim();
+        if (!name) { toast('اكتب اسم المجموعة.', 'error'); return; }
+        const me = String(currentStudent.id);
+        try {
+            await col('groups').doc(newGroupId()).set({ name, creator: me, members: [me], names: [currentStudent.name], status: 'virtual', createdAt: Date.now() });
+            toast('اتعملت المجموعة. مستنية تفعيل الدكتور.');
+        } catch (e) { toast('المجموعة ما اتعملتش.', 'error'); }
+        renderStudentHome();
+    }
+    async function requestJoin(gid) {
+        const g = allGroups.find(x => x.id === gid); if (!g) return;
+        const me = String(currentStudent.id);
+        try {
+            await col('groupReqs').doc(gid + '_' + me).delete().catch(() => {});
+            await col('groupReqs').doc(gid + '_' + me).set({ gid, sid: me, name: currentStudent.name, creator: g.creator, status: 'pending', ts: Date.now() });
+            toast('اتبعت طلب الانضمام لصاحب المجموعة.');
+        } catch (e) { toast('الطلب ما اتبعتش.', 'error'); }
+        renderStudentHome();
+    }
+    async function respondReq(gid, sid, accept) {
+        const g = allGroups.find(x => x.id === gid); const r = incomingReqs.find(x => x.gid === gid && String(x.sid) === String(sid));
+        if (!g || !r) return;
+        try {
+            const reqRef = col('groupReqs').doc(gid + '_' + sid);
+            if (!accept) { await reqRef.update({ status: 'rejected' }); toast('اترفض الطلب.'); }
+            else {
+                if ((g.members || []).length >= Number(SETTINGS.groupsMax || 5)) { toast('المجموعة وصلت للحد الأقصى.', 'error'); return; }
+                const batch = sdb.batch();
+                batch.update(reqRef, { status: 'accepted' });
+                batch.update(col('groups').doc(gid), { members: (g.members || []).concat([String(sid)]), names: (g.names || []).concat([r.name]) });
+                await batch.commit();
+                toast('اتقبل الطالب في المجموعة.');
+            }
+        } catch (e) { toast('ما نفعش. جرب تاني.', 'error'); }
+        renderStudentHome();
+    }
+    async function deleteMyGroup(gid) {
+        if (!confirm('تمسح المجموعة دي؟')) return;
+        try {
+            const rq = await col('groupReqs').where('gid', '==', gid).where('creator', '==', String(currentStudent.id)).get();
+            for (const d of rq.docs) await d.ref.delete().catch(() => {});
+            await col('groups').doc(gid).delete();
+        } catch (e) { toast('ما اتمسحتش.', 'error'); }
+        renderStudentHome();
+    }
+
+    // =========================================================================
+    // لوحة الدكتور: التسليمات والتصحيح
+    // =========================================================================
+    let subsState = { metas: {}, groups: [], grades: [] };
+    function subStatus(p, m) {
+        if (!m || (!m.imgs && !m.hasText && !m.hasPdf)) return { t: 'لم يسلّم', c: 'bg-slate-100 text-slate-600' };
+        const ok = (!p.reqImages || (m.imgs || 0) >= Number(p.needImages)) && (!p.reqText || m.hasText) && (!p.reqPdf || m.hasPdf);
+        return ok ? { t: 'مكتمل', c: 'bg-emerald-100 text-emerald-700' } : { t: 'ناقص', c: 'bg-amber-100 text-amber-800' };
+    }
+    function fillSubsProjects() {
+        const sel = $('lab-subs-project'); const cur = sel.value;
+        sel.innerHTML = adminProjects.map(p => '<option value="' + p.id + '">' + esc(p.name) + ' (' + (p.mode === 'group' ? 'جماعي' : 'فردي') + ')</option>').join('');
+        if (cur && adminProjects.some(p => p.id === cur)) sel.value = cur;
+    }
+    async function subsProjectChange() {
+        const pid = $('lab-subs-project').value;
+        if (!pid) { $('lab-subs-list').innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 text-center text-sm font-bold text-slate-500">ضيف مشروع الأول.</div>'; return; }
+        await ensureAdminCaches();
+        const mq = await col('subMeta').where('pid', '==', pid).get(); subsState.metas = {}; mq.docs.forEach(d => { subsState.metas[d.data().owner] = d.data(); });
+        const gq = await col('groups').get(); subsState.groups = gq.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        subsState.grades = adminGrades.filter(g => g.pid === pid);
+        renderSubsList();
+    }
+    function renderSubsList() {
+        const wrap = $('lab-subs-list'); const pid = $('lab-subs-project').value;
+        const p = adminProjects.find(x => x.id === pid); if (!p) return;
+        const q = normName($('lab-subs-search').value || '');
+        wrap.innerHTML = '';
+        let rows = [];
+        if (p.mode === 'group') rows = subsState.groups.filter(g => g.status === 'active').map(g => ({ owner: g.id, label: g.name, sub: (g.names || []).join('، '), members: g.members || [], gid: g.id }));
+        else rows = adminStudents.map(s => ({ owner: String(s.id), label: s.name, sub: 'رقم ' + s.id, members: [String(s.id)] }));
+        rows = rows.filter(r => !q || normName(r.label + ' ' + r.sub).includes(q) || r.owner.includes(q));
+        if (!rows.length) { wrap.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 text-center text-sm font-bold text-slate-500">' + (p.mode === 'group' ? 'لسه مفيش مجموعات مفعّلة. فعّلها من تبويب المجموعات.' : 'مفيش طلاب.') + '</div>'; return; }
+        rows.forEach(r => {
+            const m = subsState.metas[r.owner]; const stt = subStatus(p, m);
+            const g = subsState.grades.find(x => x.sid === String(r.members[0]));
+            const d = document.createElement('div');
+            d.className = 'bg-white rounded-2xl border border-slate-200 shadow-xl p-4';
+            d.innerHTML = '<div class="flex items-center gap-2 flex-wrap"><div class="flex-1 min-w-0"><p class="font-extrabold text-slate-900 text-sm break-words">' + esc(r.label) + '</p><p class="text-[0.6875rem] text-slate-500 font-semibold break-words">' + esc(r.sub) + '</p></div>'
+                + '<span class="text-[0.6875rem] font-bold px-2 py-1 rounded-full ' + stt.c + '">' + stt.t + '</span>'
+                + (m && m.locked ? '<span class="text-[0.6875rem] font-bold px-2 py-1 rounded-full bg-slate-800 text-white">مقفول</span>' : '')
+                + (g ? '<span class="text-[0.6875rem] font-bold px-2 py-1 rounded-full bg-primary-50 text-primary-700" dir="ltr">' + esc(gtot(g)) + ' / ' + esc(p.total) + '</span>' : '')
+                + '<button onclick="LabApp.openSubDetail(\'' + r.owner + '\')" class="bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">فتح</button></div>'
+                + '<div id="lab-sd-' + r.owner + '" class="hidden mt-3"></div>';
+            wrap.appendChild(d);
+        });
+    }
+    async function openSubDetail(owner) {
+        const pid = $('lab-subs-project').value; const p = adminProjects.find(x => x.id === pid); if (!p) return;
+        const box = $('lab-sd-' + owner); if (!box) return;
+        if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden'); box.innerHTML = '<p class="text-xs font-bold text-slate-500">جاري التحميل...</p>';
+        const sub = await DB.getSub(owner, pid); detailSubsCache[pid + '_' + owner] = sub;
+        const m = subsState.metas[owner] || {};
+        const grp = p.mode === 'group' ? subsState.groups.find(g => g.id === owner) : null;
+        const members = grp ? (grp.members || []) : [owner];
+        const g = subsState.grades.find(x => x.sid === String(members[0]));
+        let files = '';
+        for (let i = 0; i < Number(p.needImages || 0); i++) {
+            const has = sub && sub.images && sub.images[i];
+            files += has ? '<img src="' + sub.images[i] + '" class="lab-thumb" onclick="LabApp.viewImage(this.src)" alt="">' : '<span class="text-[0.6875rem] font-bold text-slate-400 bg-slate-100 rounded-lg px-2.5 py-2">صورة ' + (i + 1) + ': لم تُرفع</span>';
+        }
+        if (p.needText) files += sub && sub.text ? '<div class="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs font-semibold text-slate-700 whitespace-pre-wrap">' + esc(sub.text) + '</div>' : '<span class="text-[0.6875rem] font-bold text-slate-400 bg-slate-100 rounded-lg px-2.5 py-2">النص: لم يُكتب</span>';
+        if (p.needPdf) files += sub && sub.pdf ? '<button onclick="LabApp.openSubPdf(\'' + owner + '\')" class="bg-slate-900 hover:bg-slate-800 text-white text-[0.6875rem] font-bold px-3 py-2 rounded-lg transition">فتح ملف PDF</button>' : '<span class="text-[0.6875rem] font-bold text-slate-400 bg-slate-100 rounded-lg px-2.5 py-2">PDF: لم يُرفع</span>';
+        const inp = 'border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-bold text-center w-24';
+        box.innerHTML = '<div class="border-t border-slate-100 pt-3 space-y-3"><div class="flex flex-wrap items-center gap-2">' + files + '</div>'
+            + '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">'
+            + '<div class="flex flex-wrap items-center gap-2"><label class="text-xs font-bold text-slate-700">الدرجة (اختياري)</label><input id="lab-sg-v-' + owner + '" type="number" step="any" dir="ltr" class="' + inp + '" value="' + (g ? esc(g.value) : '') + '"><span class="text-xs font-bold text-slate-500">من ' + esc(p.total) + '</span>'
+            + '<label class="text-xs font-bold text-slate-700 mr-2">بونص / خصم</label><input id="lab-sg-b-' + owner + '" type="number" step="any" dir="ltr" class="' + inp + '" placeholder="0" value="' + (g && Number(g.bonus || 0) ? esc(g.bonus) : '') + '"></div>'
+            + '<textarea id="lab-sg-c-' + owner + '" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold" placeholder="تعليق (اختياري)">' + esc(g ? (g.comment || '') : '') + '</textarea>'
+            + (grp ? '<p class="text-[0.6875rem] font-bold text-indigo-700">الدرجة هتتحط كاملة لكل أعضاء المجموعة (' + members.length + ').</p>' : '')
+            + '<div class="flex flex-wrap gap-2"><button onclick="LabApp.gradeSubmission(\'' + owner + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">حفظ الدرجة وقفل التسليم</button>'
+            + (m.locked ? '<button onclick="LabApp.setSubLock(\'' + owner + '\',false)" class="bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold px-4 py-2 rounded-lg transition">السماح بالتعديل تاني</button>'
+                : '<button onclick="LabApp.setSubLock(\'' + owner + '\',true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition">قفل التسليم</button>') + '</div></div></div>';
+    }
+    function openSubPdf(owner) { const sub = detailSubsCache[$('lab-subs-project').value + '_' + owner]; if (sub && sub.pdf) openPdfDataUrl(sub.pdf); }
+    async function gradeSubmission(owner) {
+        const pid = $('lab-subs-project').value; const p = adminProjects.find(x => x.id === pid); if (!p) return;
+        const vs = $('lab-sg-v-' + owner).value.trim(), bs = $('lab-sg-b-' + owner).value.trim(), comment = $('lab-sg-c-' + owner).value.trim();
+        const value = vs === '' ? null : Number(vs), bonus = bs === '' ? 0 : Number(bs);
+        if ((value !== null && isNaN(value)) || isNaN(bonus)) { toast('اكتب أرقام صحيحة.', 'error'); return; }
+        const grp = p.mode === 'group' ? subsState.groups.find(g => g.id === owner) : null;
+        const members = grp ? (grp.members || []) : [owner];
+        try {
+            for (const sid of members) await DB.setGradeFull(String(sid), pid, { value, bonus, comment, gid: grp ? grp.id : '' });
+            await DB.saveMeta(owner, pid, { locked: true, reopened: false });
+            toast('اتحفظت الدرجة واتقفل التسليم.');
+        } catch (e) { toast('الدرجة ما اتحفظتش.', 'error'); return; }
+        await subsProjectChange();
+    }
+    async function setSubLock(owner, lock) {
+        const pid = $('lab-subs-project').value;
+        try { await DB.saveMeta(owner, pid, lock ? { locked: true, reopened: false } : { locked: false, reopened: true }); toast(lock ? 'اتقفل التسليم.' : 'الطالب يقدر يعدل تاني.'); } catch (e) { toast('ما نفعش.', 'error'); return; }
+        await subsProjectChange();
+    }
+
+    // =========================================================================
+    // لوحة الدكتور: المجموعات
+    // =========================================================================
+    async function renderGroupsPanel() {
+        $('lab-grp-min').value = SETTINGS.groupsMin || 1; $('lab-grp-max').value = SETTINGS.groupsMax || 5;
+        const gq = await col('groups').get(); const groups = gq.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        adminGroupsCache = groups;
+        const wrap = $('lab-groups-list'); wrap.innerHTML = '';
+        if (!groups.length) { wrap.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 text-center text-sm font-bold text-slate-500">لسه محدش عمل مجموعات.</div>'; return; }
+        const lab = { virtual: ['افتراضية', 'bg-amber-100 text-amber-800'], active: ['مفعّلة', 'bg-emerald-100 text-emerald-700'], rejected: ['مرفوضة', 'bg-rose-100 text-rose-700'] };
+        groups.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach(g => {
+            const l = lab[g.status] || lab.virtual;
+            const d = document.createElement('div');
+            d.className = 'bg-white rounded-2xl border border-slate-200 shadow-xl p-4';
+            let mem = (g.members || []).map((m, i) => '<span class="inline-flex items-center gap-1 bg-slate-100 rounded-lg px-2 py-1 text-[0.6875rem] font-bold text-slate-700">' + esc((g.names || [])[i] || m) + (m === g.creator ? ' (صاحب المجموعة)' : '<button onclick="LabApp.removeGroupMember(\'' + g.id + '\',\'' + esc(m) + '\')" class="text-rose-700 font-extrabold" title="شيل من المجموعة">×</button>') + '</span>').join(' ');
+            d.innerHTML = '<div class="flex items-center gap-2 flex-wrap mb-2"><p class="flex-1 min-w-0 font-extrabold text-slate-900 text-sm break-words">' + esc(g.name) + ' <span class="text-slate-500 font-bold">(' + (g.members || []).length + ')</span></p><span class="text-[0.6875rem] font-bold px-2 py-1 rounded-full ' + l[1] + '">' + l[0] + '</span></div>'
+                + '<div class="flex flex-wrap gap-1.5 mb-3">' + mem + '</div>'
+                + '<div class="flex flex-wrap gap-2">'
+                + (g.status === 'active' ? '<button onclick="LabApp.setGroupStatus(\'' + g.id + '\',\'virtual\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">إلغاء التفعيل</button>'
+                    : '<button onclick="LabApp.setGroupStatus(\'' + g.id + '\',\'active\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">تفعيل</button>')
+                + (g.status !== 'rejected' ? '<button onclick="LabApp.setGroupStatus(\'' + g.id + '\',\'rejected\')" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-lg transition">رفض</button>' : '')
+                + '<button onclick="LabApp.deleteGroupAdmin(\'' + g.id + '\')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">حذف</button></div>';
+            wrap.appendChild(d);
+        });
+    }
+    async function saveGroupLimits() {
+        const mn = Number($('lab-grp-min').value), mx = Number($('lab-grp-max').value);
+        if (!mn || !mx || mn < 1 || mx < mn) { toast('اكتب حد أدنى وأقصى صحيحين (الأقصى أكبر من أو يساوي الأدنى).', 'error'); return; }
+        await DB.saveSettings({ groupsMin: mn, groupsMax: mx }); SETTINGS.groupsMin = mn; SETTINGS.groupsMax = mx;
+        $('lab-grp-msg').textContent = 'اتحفظ'; setTimeout(() => { $('lab-grp-msg').textContent = ''; }, 2000);
+    }
+    async function setGroupStatus(gid, status) {
+        const g = adminGroupsCache.find(x => x.id === gid); if (!g) return;
+        if (status === 'active') {
+            const n = (g.members || []).length, mn = Number(SETTINGS.groupsMin || 1), mx = Number(SETTINGS.groupsMax || 5);
+            if (n < mn || n > mx) { toast('عدد الأعضاء (' + n + ') خارج المسموح (' + mn + ' إلى ' + mx + ').', 'error'); return; }
+            const clash = (g.members || []).filter(m => adminGroupsCache.some(o => o.id !== gid && o.status === 'active' && (o.members || []).indexOf(m) >= 0));
+            if (clash.length) { toast('فيه عضو (' + clash[0] + ') في مجموعة مفعّلة تانية. شيله من واحدة منهم الأول.', 'error'); return; }
+        }
+        await col('groups').doc(gid).update({ status });
+        toast(status === 'active' ? 'اتفعلت المجموعة.' : 'اتحدثت حالة المجموعة.');
+        renderGroupsPanel();
+    }
+    async function removeGroupMember(gid, sid) {
+        const g = adminGroupsCache.find(x => x.id === gid); if (!g || g.creator === sid) return;
+        if (!confirm('تشيل الطالب من المجموعة؟ درجاته الجماعية في المجموعة دي هتتمسح.')) return;
+        const i = (g.members || []).indexOf(sid); if (i < 0) return;
+        const m = g.members.slice(), n = (g.names || []).slice(); m.splice(i, 1); n.splice(i, 1);
+        await col('groups').doc(gid).update({ members: m, names: n });
+        const gr = await col('grades').where('sid', '==', sid).get();
+        for (const d of gr.docs) if (d.data().gid === gid) await d.ref.delete().catch(() => {});
+        const rq = await col('groupReqs').doc(gid + '_' + sid).delete().catch(() => {});
+        renderGroupsPanel();
+    }
+    async function deleteGroupAdmin(gid) {
+        if (!confirm('حذف المجموعة؟ هيتحذف معاها تسليمها ودرجاتها.')) return;
+        if (!confirm('متأكد؟ مفيش تراجع.')) return;
+        const rq = await col('groupReqs').where('gid', '==', gid).get(); for (const d of rq.docs) await d.ref.delete().catch(() => {});
+        const gr = await col('grades').where('gid', '==', gid).get(); for (const d of gr.docs) await d.ref.delete().catch(() => {});
+        await DB.deleteOwnerSubs(gid);
+        await col('groups').doc(gid).delete();
+        toast('اتحذفت المجموعة.');
+        renderGroupsPanel();
     }
 
     // فتح بوابة الطالب للمادة (بيشتغل لما الطالب يختار دكتور + مادة من صفحة الطالب)
@@ -1786,9 +2190,10 @@ window.LabApp = (function () {
         downloadQR, viewImage,
         uploadProjectImage, deleteProjectImage, saveProjectText, uploadProjectPdf, deleteProjectPdf, viewProjectPdf,
         saveProject, resetProjectForm, editProject, deleteProject,
-        renderStudentsTable, openStudentDetail, closeStudentDetail, deleteStudentAccount, setScanPerm, saveGrade, viewAdminPdf,
+        createGroup, requestJoin, respondReq, deleteMyGroup, subsProjectChange, renderSubsList, openSubDetail, openSubPdf, gradeSubmission, setSubLock, saveGroupLimits, setGroupStatus, removeGroupMember, deleteGroupAdmin,
+        renderStudentsTable, openStudentDetail, closeStudentDetail, deleteStudentAccount, setScanPerm, viewAdminPdf,
         saveAttendanceMarks, openScanner, closeScanner,
-        saveIdRange, saveShowGrades, exportExcel
+        saveIdRange, saveShowGrades, exportExcel, renderStudentHome
     };
 })();
 
@@ -1842,8 +2247,9 @@ const Shell = (function () {
     function authErr(e) {
         const c = (e && e.code) || '';
         if (/invalid-email/.test(c)) return 'الإيميل مكتوب غلط.';
-        if (/user-not-found|wrong-password|invalid-credential|invalid-login/.test(c)) return 'الإيميل أو كلمة المرور غلط.';
-        if (/email-already-in-use/.test(c)) return 'الإيميل ده مسجل قبل كده. ادخل بيه من "دخول الدكتور".';
+        if (c === 'username-taken') return 'اسم المستخدم ده مأخوذ، اختار غيره.';
+        if (/user-not-found|wrong-password|invalid-credential|invalid-login/.test(c)) return 'اسم المستخدم أو كلمة المرور غلط.';
+        if (/email-already-in-use/.test(c)) return 'الإيميل ده مسجل قبل كده بكلمة مرور تانية.';
         if (/weak-password/.test(c)) return 'كلمة المرور ضعيفة (٦ أحرف على الأقل).';
         if (/too-many/.test(c)) return 'محاولات كتير. استنى شوية وجرب تاني.';
         if (/network/.test(c)) return 'مفيش إنترنت.';
@@ -1963,18 +2369,30 @@ const Shell = (function () {
         icons();
     }
     function showRequest(on) { setMsg('req-error', ''); showCard(on ? 'request' : 'login'); }
+    const UNAME_RE = /^[a-z0-9_]{3,30}$/;
+    async function emailOf(uname) {
+        const d = await fdb.collection('usernames').doc(uname).get();
+        return d.exists ? (d.data().email || null) : null;
+    }
     async function login() {
         setMsg('dauth-error', ''); setMsg('dauth-info', '');
-        const email = $('dauth-email').value.trim(), pass = $('dauth-password').value;
-        if (!email || !pass) { setMsg('dauth-error', 'اكتب الإيميل وكلمة المرور.'); return; }
-        try { await fauth.signInWithEmailAndPassword(email, pass); } catch (e) { setMsg('dauth-error', authErr(e)); }
+        const uname = $('dauth-username').value.trim().toLowerCase(), pass = $('dauth-password').value;
+        if (!uname || !pass) { setMsg('dauth-error', 'اكتب اسم المستخدم وكلمة المرور.'); return; }
+        try {
+            const email = UNAME_RE.test(uname) ? await emailOf(uname) : null;
+            if (!email) { setMsg('dauth-error', 'اسم المستخدم أو كلمة المرور غلط.'); return; }
+            await fauth.signInWithEmailAndPassword(email, pass);
+        } catch (e) { setMsg('dauth-error', authErr(e)); }
     }
     async function forgot() {
         setMsg('dauth-error', ''); setMsg('dauth-info', '');
-        const email = $('dauth-email').value.trim();
-        if (!email) { setMsg('dauth-error', 'اكتب الإيميل فوق الأول.'); return; }
-        try { await fauth.sendPasswordResetEmail(email); setMsg('dauth-info', 'لو الإيميل مسجل، هتوصله رسالة لتغيير كلمة المرور. شوف الـ Spam كمان.'); }
-        catch (e) { setMsg('dauth-error', authErr(e)); }
+        const uname = $('dauth-username').value.trim().toLowerCase();
+        if (!uname) { setMsg('dauth-error', 'اكتب اسم المستخدم فوق الأول.'); return; }
+        try {
+            const email = UNAME_RE.test(uname) ? await emailOf(uname) : null;
+            if (email) await fauth.sendPasswordResetEmail(email);
+            setMsg('dauth-info', 'لو اسم المستخدم مسجل، هتوصل رسالة لتغيير كلمة المرور على الإيميل اللي سجلته. شوف الـ Spam كمان.');
+        } catch (e) { setMsg('dauth-error', authErr(e)); }
     }
     async function submitRequest() {
         setMsg('req-error', '');
@@ -1983,13 +2401,24 @@ const Shell = (function () {
         const btn = $('req-submit-btn'); btn.disabled = true;
         try {
             let u = fauth.currentUser;
+            const uname = ($('req-username').value || '').trim().toLowerCase();
+            if (!UNAME_RE.test(uname)) { setMsg('req-error', 'اسم المستخدم: حروف إنجليزية صغيرة وأرقام و _ بس، من 3 لـ 30 حرف.'); btn.disabled = false; return; }
+            const email = ($('req-email').value || '').trim(), pass = $('req-password').value;
+            if (!u && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('req-error', 'اكتب إيميل صحيح (إجباري).'); btn.disabled = false; return; }
+            if (!u && pass.length < 6) { setMsg('req-error', 'كلمة المرور 6 أحرف على الأقل.'); btn.disabled = false; return; }
+            if (await emailOf(uname) !== null) { const er = new Error('taken'); er.code = 'username-taken'; throw er; }
+            window.__signingUp = true;
             if (!u) {
-                const email = $('req-email').value.trim(), pass = $('req-password').value;
-                if (!email || pass.length < 6) { setMsg('req-error', 'اكتب إيميل صحيح وكلمة مرور 6 أحرف على الأقل.'); btn.disabled = false; return; }
-                window.__signingUp = true;
-                const cred = await fauth.createUserWithEmailAndPassword(email, pass); u = cred.user;
+                try { u = (await fauth.createUserWithEmailAndPassword(email, pass)).user; }
+                catch (e) {
+                    // حساب قديم اتشال من الأدمن: لو الباسورد صح نكمل بيه
+                    if (e && e.code === 'auth/email-already-in-use') u = (await fauth.signInWithEmailAndPassword(email, pass)).user; else throw e;
+                }
             }
-            await fdb.collection('doctors').doc(u.uid).set({ name, email: u.email || '', status: 'pending', createdAtMs: Date.now() });
+            const batch = fdb.batch();
+            batch.set(fdb.collection('usernames').doc(uname), { uid: u.uid, email: u.email });
+            batch.set(fdb.collection('doctors').doc(u.uid), { name, username: uname, email: u.email, status: 'pending', createdAtMs: Date.now() });
+            await batch.commit();
             window.__signingUp = false;
             await resolveRole(u);
         } catch (e) { window.__signingUp = false; setMsg('req-error', authErr(e)); }
@@ -2053,16 +2482,16 @@ const Shell = (function () {
             box.innerHTML = arr.map(d => {
                 const pend = d.status === 'pending';
                 return '<div class="bg-white rounded-2xl border ' + (pend ? 'border-amber-300' : 'border-slate-200') + ' p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">'
-                    + '<div class="min-w-0"><p class="text-sm font-extrabold text-slate-900 truncate">' + esc(d.name || '—') + '</p><p class="text-xs text-slate-500 truncate" dir="ltr">' + esc(d.email || '') + '</p>'
+                    + '<div class="min-w-0"><p class="text-sm font-extrabold text-slate-900 truncate">' + esc(d.name || '—') + '</p><p class="text-xs text-slate-500 truncate" dir="ltr">@' + esc(d.username || '') + ' • ' + esc(d.email || '') + '</p>'
                     + '<span class="inline-block mt-1 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ' + (pend ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + '">' + (pend ? 'بانتظار الموافقة' : 'معتمد') + '</span></div>'
                     + '<div class="flex gap-2">' + (pend ? '<button data-act="ok" data-id="' + esc(d.id) + '" class="adm-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">موافقة</button>' : '')
-                    + '<button data-act="rm" data-id="' + esc(d.id) + '" data-name="' + esc(d.name || '') + '" class="adm-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3.5 py-2 rounded-xl">' + (pend ? 'رفض' : 'إزالة') + '</button></div></div>';
+                    + '<button data-act="rm" data-id="' + esc(d.id) + '" data-name="' + esc(d.name || '') + '" data-un="' + esc(d.username || '') + '" class="adm-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3.5 py-2 rounded-xl">' + (pend ? 'رفض' : 'إزالة') + '</button></div></div>';
             }).join('');
-            box.querySelectorAll('.adm-btn').forEach(b => b.addEventListener('click', () => adminAct(b.getAttribute('data-act'), b.getAttribute('data-id'), b.getAttribute('data-name'))));
+            box.querySelectorAll('.adm-btn').forEach(b => b.addEventListener('click', () => adminAct(b.getAttribute('data-act'), b.getAttribute('data-id'), b.getAttribute('data-name'), b.getAttribute('data-un'))));
         } catch (e) { box.innerHTML = '<p class="text-xs font-bold text-rose-600 text-center py-4">مقدرتش أحمل الدكاترة. تأكد إن الأدمن متسجل صح وإن الرولز اتنشرت.</p>'; }
         refreshAdminBadge();
     }
-    async function adminAct(act, id, name) {
+    async function adminAct(act, id, name, un) {
         try {
             if (act === 'ok') { await fdb.collection('doctors').doc(id).update({ status: 'approved' }); showToast('اتوافق على الدكتور', 'success'); }
             else {
@@ -2070,6 +2499,7 @@ const Shell = (function () {
                 const subs = await fdb.collection('subjects').where('doctorUid', '==', id).get();
                 for (const d of subs.docs) await d.ref.delete();
                 await fdb.collection('doctors').doc(id).delete();
+                if (un) { try { await fdb.collection('usernames').doc(un).delete(); } catch (e) {} }
                 showToast('اتشال الدكتور', 'success');
             }
         } catch (e) { showToast('العملية ما تمتش', 'danger'); }
