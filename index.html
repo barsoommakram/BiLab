@@ -17869,7 +17869,7 @@ window.LabApp = (function () {
         async updateStudent(id, p) { await col('students').doc(String(id)).update(p); },
         async deleteStudent(id) {
             id = String(id);
-            try { const pv = await col('studentsPrivate').doc(id).get(); if (pv.exists && pv.data().natId) await col('natIndex').doc(pv.data().natId).delete().catch(() => {}); } catch (e) {}
+            try { const pv = await col('studentsPrivate').doc(id).get(); if (pv.exists && pv.data().natId) { try { await col('natIndex').doc(await natKey(pv.data().natId)).delete().catch(() => {}); } catch (e2) {} } } catch (e) {}
             try { const st0 = await col('students').doc(id).get(); if (st0.exists) await col('nameIndex').doc(st0.data().nameNorm).delete().catch(() => {}); } catch (e) {}
             await col('uniIndex').doc(id).delete().catch(() => {});
             await col('studentsPrivate').doc(id).delete().catch(() => {});
@@ -17976,7 +17976,17 @@ window.LabApp = (function () {
     // تسجيل ودخول الطالب: الرقم القومي + كلمة مرور (Firebase Auth على تطبيق منفصل)
     // =========================================================================
     const STUDENT_EMAIL_SUFFIX = '@lab.student';
-    const studentEmail = (natId) => natId + STUDENT_EMAIL_SUFFIX;
+    // معرف حساب Firebase Auth مش هو الرقم القومي: بيتشتق منه بهاش SHA-256 + ملح ثابت (سالت) جوه الكود.
+    // كده الرقم القومي مش بيتكتب في Auth ولا في تصدير المستخدمين ولا في الإيميلات أبدا.
+    // اللي بيشوف الهاش ميعرفش الرقم القومي غير لو عنده الرقم نفسه أو هجوم معجمي ضخم (مثالي للأرقام المصرية).
+    // تنبيه: السالت ثابت دايما. تغييره بعد ما فيه حسابات = كسر كل الحسابات.
+    const NAT_SALT = '3161b51a580a125b08082fcb82f24273e6161a80dd59a0eb';
+    async function natKey(natId) {
+        const data = new TextEncoder().encode(NAT_SALT + ':' + natId);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return 's' + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 48);
+    }
+    async function studentEmail(natId) { return (await natKey(natId)) + STUDENT_EMAIL_SUFFIX; }
 
     let regPhotoData = '';
     async function previewRegPhoto(input) {
@@ -18014,22 +18024,23 @@ window.LabApp = (function () {
         try {
             // 1) الحساب في Firebase Auth (لو الرقم القومي مسجل من مادة تانية نسجل دخول بنفس الباسورد)
             try {
-                await sauth.createUserWithEmailAndPassword(studentEmail(natId), pass);
+                await sauth.createUserWithEmailAndPassword(await studentEmail(natId), pass);
             } catch (e) {
                 if (e && e.code === 'auth/email-already-in-use') {
-                    try { await sauth.signInWithEmailAndPassword(studentEmail(natId), pass); }
+                    try { await sauth.signInWithEmailAndPassword(await studentEmail(natId), pass); }
                     catch (e2) { setBox('lab-reg-error', 'الرقم القومي ده متسجل بحساب قبل كده وكلمة المرور دي مش صحيحة.'); return; }
                 } else if (e && e.code === 'auth/weak-password') { setBox('lab-reg-error', 'كلمة المرور ضعيفة: 6 أحرف على الأقل.'); return; }
                 else { throw e; }
             }
-            // 2) فحص التكرار (بالفهارس: get بس)
-            if ((await col('natIndex').doc(natId).get()).exists) { setBox('lab-reg-error', 'الرقم القومي ده مسجل في المادة دي قبل كده. ادخل من فورم الدخول.'); return; }
+            const natK = await natKey(natId);
+            // 2) فحص التكرار (بالفهارس: get بس) - مفتاح الفهرس مشتق من الرقم القومي، مش الرقم نفسه
+            if ((await col('natIndex').doc(natK).get()).exists) { setBox('lab-reg-error', 'الرقم القومي ده مسجل في المادة دي قبل كده. ادخل من فورم الدخول.'); return; }
             if (await DB.uniTaken(id)) { setBox('lab-reg-error', 'الرقم الجامعي ده مسجل قبل كده في المادة دي. لو ده مش إنت، قول للدكتور.'); return; }
             if (await DB.nameTaken(norm)) { setBox('lab-reg-name-hint', 'فيه طالب مسجل بنفس الاسم. ضيف الاسم اللي بعده (اسم الجد مثلا) لحد ما اسمك يبقى مختلف، وبعدين اضغط إنشاء الحساب تاني.'); $('lab-reg-name').focus(); return; }
             // 3) الفهارس ثم الربط ثم البروفايل ثم الرقم القومي الخاص
-            await col('natIndex').doc(natId).set({ sid: String(id) });
-            await col('uniIndex').doc(String(id)).set({ nat: natId });
-            await col('nameIndex').doc(norm).set({ nat: natId });
+            await col('natIndex').doc(natK).set({ sid: String(id) });
+            await col('uniIndex').doc(String(id)).set({ nat: natK });
+            await col('nameIndex').doc(norm).set({ nat: natK });
             await sdb.collection('labUsermaps').doc(sauth.currentUser.uid + '_' + scopeId()).set({ scope: scopeId(), doctorUid: scope.doctorUid, subjectId: scope.subjectId, sid: String(id) });
             const st = { id: String(id), name, nameNorm: norm, email, photo: regPhotoData || '', createdAt: Date.now(), canScan: false };
             await DB.createStudent(st);
@@ -18048,10 +18059,10 @@ window.LabApp = (function () {
         if (!/^\d{14}$/.test(natId)) { setBox('lab-login-error', 'اكتب الرقم القومي (14 رقم).'); return; }
         if (!pass) { setBox('lab-login-error', 'اكتب كلمة المرور.'); return; }
         try {
-            await sauth.signInWithEmailAndPassword(studentEmail(natId), pass);
+            await sauth.signInWithEmailAndPassword(await studentEmail(natId), pass);
         } catch (e) { setBox('lab-login-error', 'الرقم القومي أو كلمة المرور غير صحيحة.'); return; }
         try {
-            const idx = await col('natIndex').doc(natId).get();
+            const idx = await col('natIndex').doc(await natKey(natId)).get();
             if (!idx.exists) { setBox('lab-login-error', 'الرقم ده مش مسجل في المادة دي. سجل حساب جديد للمادة من فورم التسجيل.'); return; }
             await sdb.collection('labUsermaps').doc(sauth.currentUser.uid + '_' + scopeId()).set({ scope: scopeId(), doctorUid: scope.doctorUid, subjectId: scope.subjectId, sid: String(idx.data().sid) });
             const st = await DB.getStudent(idx.data().sid);
@@ -18438,8 +18449,9 @@ window.LabApp = (function () {
         const dates = await DB.attDatesFor(s.id);
         adminProjects = await DB.listProjects();
         // الرقم القومي: للدكتور بس
-        let natId = '';
+        let natId = '', authMail = '';
         try { const pv = await col('studentsPrivate').doc(String(s.id)).get(); if (pv.exists) natId = pv.data().natId || ''; } catch (e) {}
+        if (natId) { try { authMail = (await natKey(natId)) + STUDENT_EMAIL_SUFFIX; } catch (e) {} }
         const wrap = $('lab-student-detail');
         wrap.classList.remove('hidden');
         let html = '<div class="bg-white rounded-2xl border-2 border-primary-100 shadow-xl p-5 sm:p-6 space-y-4">';
@@ -18447,7 +18459,7 @@ window.LabApp = (function () {
         if (s.photo) html += '<img src="' + s.photo + '" class="w-14 h-14 rounded-xl object-cover border border-slate-300" alt="">';
         html += '<div class="flex-1 min-w-0"><h3 class="font-extrabold text-slate-900 text-base break-words">' + esc(s.name) + '</h3>'
             + '<p class="text-xs text-slate-500 font-bold">الرقم الجامعي: <span dir="ltr" class="text-primary-700">' + esc(s.id) + '</span>'
-            + (natId ? ' · الرقم القومي: <span dir="ltr" class="text-primary-700">' + esc(natId) + '</span>' : '')
+            + (natId ? ' · الرقم القومي: <span dir="ltr" class="text-primary-700">' + esc(natId) + '</span><br><span class="text-[10px] text-slate-400" dir="ltr">' + esc(authMail) + '</span> (بريد الحساب في Firebase > Authentication للبحث/الحذف)' : '')
             + (s.email ? ' · الإيميل: <span dir="ltr">' + esc(s.email) + '</span>' : '') + '</p></div>'
             + '<button onclick="LabApp.closeStudentDetail()" class="text-slate-500 hover:text-slate-700 text-xs font-bold underline shrink-0">إغلاق</button></div>';
         // تصريح تسجيل الحضور
@@ -18733,8 +18745,8 @@ window.LabApp = (function () {
         try {
             const u = sauth.currentUser;
             if (u && !u.isAnonymous && (u.email || '').endsWith(STUDENT_EMAIL_SUFFIX)) {
-                const natId = u.email.slice(0, -STUDENT_EMAIL_SUFFIX.length);
-                const idx = await col('natIndex').doc(natId).get();
+                const natK = u.email.slice(0, -STUDENT_EMAIL_SUFFIX.length);
+                const idx = await col('natIndex').doc(natK).get();
                 if (idx.exists) {
                     await sdb.collection('labUsermaps').doc(u.uid + '_' + scopeId()).set({ scope: scopeId(), doctorUid: scope.doctorUid, subjectId: scope.subjectId, sid: String(idx.data().sid) }).catch(() => {});
                     const st = await DB.getStudent(idx.data().sid);
