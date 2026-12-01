@@ -712,6 +712,16 @@
       <div><p class="text-sm font-extrabold text-slate-900">استقبال طلبات دكاترة جدد</p><p id="req-mode-hint" class="text-xs text-slate-500">...</p></div>
       <input type="checkbox" id="req-mode-toggle" class="tgl tgl-green" onchange="Shell.setRequestsMode(this.checked)">
     </div>
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4" id="adm-bulk-card">
+      <p class="text-sm font-extrabold text-slate-900">التعامل مع كل الطلبات مرة واحدة <span id="adm-pend-count" class="text-xs font-bold text-amber-700"></span></p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="Shell.bulkAct('ok')" class="flex-1 min-w-[8rem] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">قبول الكل</button>
+        <button type="button" onclick="Shell.bulkAct('del')" class="flex-1 min-w-[8rem] bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3.5 py-2.5 rounded-xl">رفض/حذف الكل</button>
+      </div>
+      <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-extrabold text-slate-900">قبول تلقائي</p><p class="text-xs text-slate-500">أي حد يسجل يتقبل دكتور فورا، حتى لو الصفحة مقفولة.</p></div><input type="checkbox" id="auto-accept-toggle" class="tgl tgl-green" onchange="Shell.setAutoMode('accept', this.checked)"></div>
+      <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-extrabold text-slate-900">رفض/حذف تلقائي</p><p class="text-xs text-slate-500">أي طلب جديد بيترفض ومحدش يقدر يسجل.</p></div><input type="checkbox" id="auto-del-toggle" class="tgl tgl-green" onchange="Shell.setAutoMode('delete', this.checked)"></div>
+      <p class="text-[0.6875rem] text-slate-500">تنبيه: طول ما القبول التلقائي شغال، أي حد معاه اللينك يبقى دكتور من غير موافقتك ويقدر يعمل مواد ويستهلك حدود Firebase. شغله لفترة قصيرة وبعدين اقفله.</p>
+    </div>
     <div class="max-w-3xl mx-auto space-y-2" id="admin-doctors-list"><p class="text-xs font-bold text-slate-500 text-center py-4">جاري التحميل...</p></div>
   </section>
 </main>
@@ -803,11 +813,44 @@ window.LabApp = (function () {
         async getStudent(id) { const s = await col('students').doc(String(id)).get(); return s.exists ? s.data() : null; },
         async nameTaken(norm) { const s = await col('nameIndex').doc(norm).get(); return s.exists; },
         async uniTaken(id) { const s = await col('uniIndex').doc(String(id)).get(); return s.exists; },
+        // الحدود لكل دكتور: docLimits/{uid} (الأدمن بس يكتب)، والعدادات docCounts/{uid} بتتحدث مع كل إضافة/حذف في نفس الـ batch والرولز بتتأكد
+        async limState(du, field) {
+            const dbx = db();
+            const lim = await dbx.collection('docLimits').doc(du).get();
+            const c = await dbx.collection('docCounts').doc(du).get();
+            const max = lim.exists && typeof lim.data()[field] === 'number' ? lim.data()[field] : -1;
+            return { max, cnt: c.exists ? c.data() : null, ref: dbx.collection('docCounts').doc(du) };
+        },
+        async createNatIndex(natK, id) {
+            const du = scope.doctorUid;
+            for (let i = 0; i < 3; i++) {
+                const st = await this.limState(du, 'maxStudents');
+                if (!st.cnt) { if (st.max >= 0) throw new Error('LIMIT_UNSET'); await col('natIndex').doc(natK).set({ sid: String(id) }); return; }
+                if (st.max >= 0 && st.cnt.students >= st.max) throw new Error('LIMIT_STUDENTS');
+                const b = db().batch();
+                b.set(col('natIndex').doc(natK), { sid: String(id) });
+                b.set(st.ref, { students: (st.cnt.students || 0) + 1, projects: st.cnt.projects || 0, kind: 's+', scope: scopeId(), key: natK });
+                try { await b.commit(); return; } catch (e) { if (i === 2 || !(e && e.code === 'permission-denied')) throw e; await new Promise(r => setTimeout(r, 400)); }
+            }
+        },
+        async deleteNatIndex(natK) {
+            const du = scopeId().split('_')[0];
+            const ref = col('natIndex').doc(natK);
+            let c = null;
+            try { c = await db().collection('docCounts').doc(du).get(); } catch (e) {}
+            if (c && c.exists && c.data().students > 0) {
+                const b = db().batch();
+                b.delete(ref);
+                b.set(c.ref, { students: c.data().students - 1, projects: c.data().projects || 0, kind: 's-', scope: scopeId(), key: natK });
+                try { await b.commit(); return; } catch (e) {}
+            }
+            await ref.delete().catch(() => {});
+        },
         async createStudent(st) { await col('students').doc(String(st.id)).set(st); },
         async updateStudent(id, p) { await col('students').doc(String(id)).update(p); },
         async deleteStudent(id) {
             id = String(id);
-            try { const pv = await col('studentsPrivate').doc(id).get(); if (pv.exists && pv.data().natId) { try { await col('natIndex').doc(await natKey(pv.data().natId)).delete().catch(() => {}); } catch (e2) {} } } catch (e) {}
+            try { const pv = await col('studentsPrivate').doc(id).get(); if (pv.exists && pv.data().natId) { try { await DB.deleteNatIndex(await natKey(pv.data().natId)); } catch (e2) {} } } catch (e) {}
             try { const st0 = await col('students').doc(id).get(); if (st0.exists) await col('nameIndex').doc(st0.data().nameNorm).delete().catch(() => {}); } catch (e) {}
             await col('uniIndex').doc(id).delete().catch(() => {});
             await col('studentsPrivate').doc(id).delete().catch(() => {});
@@ -830,10 +873,29 @@ window.LabApp = (function () {
         },
         async listStudents() { const q = await col('students').get(); return q.docs.map(d => d.data()).sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true })); },
         async listProjects() { const q = await col('projects').orderBy('createdAt').get(); return q.docs.map(d => Object.assign({ id: d.id }, d.data())); },
-        async addProject(p) { const r = await col('projects').add(p); return r.id; },
+        async addProject(p) {
+            const du = scopeId().split('_')[0];
+            for (let i = 0; i < 3; i++) {
+                const st = await this.limState(du, 'maxProjects');
+                if (!st.cnt) { if (st.max >= 0) throw new Error('LIMIT_UNSET'); const r = await col('projects').add(p); return r.id; }
+                if (st.max >= 0 && st.cnt.projects >= st.max) throw new Error('LIMIT_PROJECTS');
+                const ref = col('projects').doc(), b = db().batch();
+                b.set(ref, p);
+                b.set(st.ref, { students: st.cnt.students || 0, projects: (st.cnt.projects || 0) + 1, kind: 'p+', scope: scopeId(), key: ref.id });
+                try { await b.commit(); return ref.id; } catch (e) { if (i === 2 || !(e && e.code === 'permission-denied')) throw e; await new Promise(r => setTimeout(r, 400)); }
+            }
+        },
         async updateProject(id, p) { await col('projects').doc(id).update(p); },
         async deleteProject(id) {
-            await col('projects').doc(id).delete().catch(() => {});
+            {
+                const du = scopeId().split('_')[0], ref = col('projects').doc(id);
+                const ex = await ref.get(), c = await db().collection('docCounts').doc(du).get();
+                if (ex.exists && c.exists && c.data().projects > 0) {
+                    const b = db().batch(); b.delete(ref);
+                    b.set(c.ref, { students: c.data().students || 0, projects: c.data().projects - 1, kind: 'p-', scope: scopeId(), key: id });
+                    await b.commit().catch(() => {});
+                } else await ref.delete().catch(() => {});
+            }
             const subs = await col('subs').where('pid', '==', id).get();
             for (const doc of subs.docs) {
                 const blobs = await doc.ref.collection('blobs').get();
@@ -1009,7 +1071,7 @@ window.LabApp = (function () {
             if (await DB.uniTaken(id)) { setBox('lab-reg-error', 'الرقم الجامعي ده مسجل قبل كده في المادة دي. لو ده مش إنت، قول للدكتور.'); return; }
             if (await DB.nameTaken(norm)) { setBox('lab-reg-name-hint', 'فيه طالب مسجل بنفس الاسم. ضيف الاسم اللي بعده (اسم الجد مثلا) لحد ما اسمك يبقى مختلف، وبعدين اضغط إنشاء الحساب تاني.'); $('lab-reg-name').focus(); return; }
             // 3) الفهارس ثم الربط ثم البروفايل ثم الرقم القومي الخاص
-            await col('natIndex').doc(natK).set({ sid: String(id) });
+            await DB.createNatIndex(natK, id);
             await col('uniIndex').doc(String(id)).set({ nat: natK });
             await col('nameIndex').doc(norm).set({ nat: natK });
             await sdb.collection('labUsermaps').doc(sauth.currentUser.uid + '_' + scopeId()).set({ scope: scopeId(), doctorUid: scope.doctorUid, subjectId: scope.subjectId, sid: String(id) });
@@ -1019,7 +1081,7 @@ window.LabApp = (function () {
             regPhotoData = '';
             await enterStudent(st);
             toast('اتسجلت بنجاح. احفظ QR بتاعك من تحت.');
-        } catch (e) { try{console.error('REGERR', e && (e.code||'')+' '+(e && e.message));}catch(_){} setBox('lab-reg-error', 'حصل خطأ أثناء التسجيل. تأكد من الإنترنت وجرب تاني.'); }
+        } catch (e) { if (e && e.message === 'LIMIT_STUDENTS') { setBox('lab-reg-error', 'المادة دي وصلت الحد الأقصى لعدد الطلاب اللي الأدمن حدده للدكتور. كلم الدكتور.'); return; } try{console.error('REGERR', e && (e.code||'')+' '+(e && e.message));}catch(_){} setBox('lab-reg-error', 'حصل خطأ أثناء التسجيل. تأكد من الإنترنت وجرب تاني.'); }
         finally { $('lab-reg-submit').disabled = false; }
     }
 
@@ -1362,7 +1424,11 @@ window.LabApp = (function () {
             toast('اتعدل المشروع.');
         } else {
             data.createdAt = Date.now();
-            await DB.addProject(data);
+            try { await DB.addProject(data); }
+            catch (e) {
+                if (e && e.message === 'LIMIT_PROJECTS') { setBox('lab-proj-error', 'وصلت الحد الأقصى لعدد المشاريع اللي الأدمن حدده ليك. كلم الدكتور الرئيسي لو عايز تزود.'); return; }
+                setBox('lab-proj-error', 'ما اتضافش المشروع. جرب تاني.'); return;
+            }
             toast('اتضاف المشروع.');
         }
         resetProjectForm();
@@ -2467,9 +2533,12 @@ const Shell = (function () {
                     if (e && e.code === 'auth/email-already-in-use') u = (await fauth.signInWithEmailAndPassword(email, pass)).user; else throw e;
                 }
             }
+            let am = 'off';
+            try { const a = await fdb.collection('config').doc('autoMode').get(); if (a.exists) am = a.data().mode || 'off'; } catch (e) {}
+            if (am === 'delete') { window.__signingUp = false; setMsg('req-error', 'تسجيل الدكاترة مقفول حاليا.'); btn.disabled = false; return; }
             const batch = fdb.batch();
             batch.set(fdb.collection('usernames').doc(uname), { uid: u.uid, email: u.email });
-            batch.set(fdb.collection('doctors').doc(u.uid), { name, username: uname, email: u.email, status: 'pending', createdAtMs: Date.now() });
+            batch.set(fdb.collection('doctors').doc(u.uid), { name, username: uname, email: u.email, status: am === 'accept' ? 'approved' : 'pending', createdAtMs: Date.now() });
             await batch.commit();
             window.__signingUp = false;
             await resolveRole(u);
@@ -2486,7 +2555,7 @@ const Shell = (function () {
         else {
             try { const d = await fdb.collection('doctors').doc(u.uid).get(); if (d.exists) ddoc = d.data(); } catch (e) {}
             if (ddoc && ddoc.status === 'approved') me = { uid: u.uid, email: u.email, role: 'doctor', name: ddoc.name || 'دكتور' };
-            else if (ddoc) me = { uid: u.uid, email: u.email, role: 'pending', name: ddoc.name || '' };
+            else if (ddoc) me = { uid: u.uid, email: u.email, role: 'pending', name: ddoc.name || '', frozen: ddoc.status === 'frozen' };
         }
         renderSession(!me && !!u);
         if (!me) { // مسجل دخول من غير طلب (أو اتشال)
@@ -2495,11 +2564,15 @@ const Shell = (function () {
             return;
         }
         $('req-cred-wrap').classList.remove('hidden'); $('dauth-removed-note').classList.add('hidden');
-        if (me.role === 'pending') { showCard('pending'); go('doctor'); return; }
+        if (me.role === 'pending') {
+            const h = document.querySelector('#dauth-pending-card h2'), t = document.querySelector('#dauth-pending-card p');
+            if (h && t) { h.textContent = me.frozen ? 'حسابك متجمد حاليا' : 'طلبك وصل وبانتظار الموافقة'; t.textContent = me.frozen ? 'الدكتور الرئيسي جمد الحساب. كلمه عشان يتفعل.' : 'أول ما الدكتور الرئيسي يوافق، ادخل تاني بنفس الإيميل وكلمة المرور.'; }
+            showCard('pending'); go('doctor'); return;
+        }
         $('tab-admin').classList.toggle('hidden', me.role !== 'admin'); $('tab-admin').classList.toggle('flex', me.role === 'admin');
         await loadMySubjects();
         go('doctor');
-        if (me.role === 'admin') refreshAdminBadge();
+        if (me.role === 'admin') { refreshAdminBadge(); startAutoWatch(); }
     }
     function renderSession(signedNoProfile) {
         const badge = $('session-badge'), u = fauth.currentUser;
@@ -2527,30 +2600,126 @@ const Shell = (function () {
             $('req-mode-toggle').checked = on;
             $('req-mode-hint').textContent = on ? 'مفتوح: أي دكتور يقدر يبعت طلب وينتظر موافقتك.' : 'مقفول: محدش يقدر يبعت طلب جديد.';
         } catch (e) {}
+        try { await loadAutoMode(); } catch (e) {}
         try {
             const q = await fdb.collection('doctors').get();
+            const npend = q.docs.filter(d => d.data().status === 'pending').length;
+            $('adm-pend-count').textContent = npend ? '(' + npend + ' بانتظار)' : '';
             const arr = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1) || (b.createdAtMs || 0) - (a.createdAtMs || 0));
             if (!arr.length) { box.innerHTML = '<p class="text-xs font-bold text-slate-500 text-center py-4">مفيش دكاترة لسه. لما حد يبعت طلب هيظهر هنا.</p>'; return; }
             box.innerHTML = arr.map(d => {
                 const pend = d.status === 'pending';
                 return '<div class="bg-white rounded-2xl border ' + (pend ? 'border-amber-300' : 'border-slate-200') + ' p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">'
                     + '<div class="min-w-0"><p class="text-sm font-extrabold text-slate-900 truncate">' + esc(d.name || '—') + '</p><p class="text-xs text-slate-500 truncate" dir="ltr">@' + esc(d.username || '') + ' • ' + esc(d.email || '') + '</p>'
-                    + '<span class="inline-block mt-1 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ' + (pend ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + '">' + (pend ? 'بانتظار الموافقة' : 'معتمد') + '</span></div>'
+                    + '<span class="inline-block mt-1 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full ' + (pend ? 'bg-amber-100 text-amber-800' : d.status === 'frozen' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800') + '">' + (pend ? 'بانتظار الموافقة' : d.status === 'frozen' ? 'متجمد' : 'معتمد') + '</span>' + (pend ? '' : '<p id="lim-' + esc(d.id) + '" class="text-[0.6875rem] text-slate-500 mt-1"></p>') + '</div>'
                     + '<div class="flex gap-2">' + (pend ? '<button data-act="ok" data-id="' + esc(d.id) + '" class="adm-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">موافقة</button>' : '')
+                    + (pend ? '' : '<button data-act="lim" data-id="' + esc(d.id) + '" data-name="' + esc(d.name || '') + '" class="adm-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-xs font-bold px-3.5 py-2 rounded-xl">الحدود</button><button data-act="' + (d.status === 'frozen' ? 'unf' : 'frz') + '" data-id="' + esc(d.id) + '" data-name="' + esc(d.name || '') + '" class="adm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl">' + (d.status === 'frozen' ? 'تفعيل' : 'تجميد') + '</button>')
                     + '<button data-act="rm" data-id="' + esc(d.id) + '" data-name="' + esc(d.name || '') + '" data-un="' + esc(d.username || '') + '" class="adm-btn bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3.5 py-2 rounded-xl">' + (pend ? 'رفض' : 'إزالة') + '</button></div></div>';
             }).join('');
+            arr.filter(d => d.status !== 'pending').forEach(async d => {
+                try {
+                    const l = await fdb.collection('docLimits').doc(d.id).get(), c = await fdb.collection('docCounts').doc(d.id).get();
+                    const L = l.exists ? l.data() : {}, C = c.exists ? c.data() : {};
+                    const fmt = (n, mx) => (mx >= 0 ? (n || 0) + '/' + mx : 'بلا حد');
+                    const el = $('lim-' + d.id); if (el) el.textContent = 'طلاب: ' + fmt(C.students, typeof L.maxStudents === 'number' ? L.maxStudents : -1) + ' • مشاريع: ' + fmt(C.projects, typeof L.maxProjects === 'number' ? L.maxProjects : -1);
+                } catch (e) {}
+            });
             box.querySelectorAll('.adm-btn').forEach(b => b.addEventListener('click', () => adminAct(b.getAttribute('data-act'), b.getAttribute('data-id'), b.getAttribute('data-name'), b.getAttribute('data-un'))));
         } catch (e) { box.innerHTML = '<p class="text-xs font-bold text-rose-600 text-center py-4">مقدرتش أحمل الدكاترة. تأكد إن الأدمن متسجل صح وإن الرولز اتنشرت.</p>'; }
         refreshAdminBadge();
+        autoTick();
+    }
+    // ---------- قبول/حذف الكل + التلقائي ----------
+    let autoMode = 'off', autoBusy = false, autoTimer = null;
+    async function loadAutoMode() {
+        const m = await fdb.collection('config').doc('autoMode').get();
+        autoMode = m.exists && ['accept', 'delete'].includes(m.data().mode) ? m.data().mode : 'off';
+        if ($('auto-accept-toggle')) { $('auto-accept-toggle').checked = autoMode === 'accept'; $('auto-del-toggle').checked = autoMode === 'delete'; }
+    }
+    async function setAutoMode(which, on) {
+        const next = on ? which : 'off';
+        if (on && which === 'accept' && !confirm('تحذير أمان: القبول التلقائي معناه إن أي حد معاه اللينك يسجل ويبقى دكتور معتمد فورا من غير موافقتك، ويقدر يعمل مواد ويستهلك حدود Firebase المجانية. شغله لفترة قصيرة وبعدين اقفله. تأكد التشغيل؟')) { $('auto-accept-toggle').checked = false; return; }
+        if (on && which === 'delete' && !confirm('الرفض/الحذف التلقائي هيرفض أي طلب دكتور جديد ومحدش هيقدر يسجل. تكمل؟')) { $('auto-del-toggle').checked = false; return; }
+        try {
+            await fdb.collection('config').doc('autoMode').set({ mode: next });
+            autoMode = next;
+            showToast(next === 'accept' ? 'القبول التلقائي شغال (أي حد يسجل يتقبل)' : next === 'delete' ? 'الرفض التلقائي شغال (التسجيل مقفول)' : 'التلقائي اتقفل', 'success');
+        } catch (e) { showToast('ما اتحفظش (انشر الرولز الجديدة الأول)', 'danger'); }
+        await loadAutoMode();
+        autoTick();
+    }
+    async function bulkRun(act) {
+        const q = await fdb.collection('doctors').where('status', '==', 'pending').get();
+        let n = 0;
+        for (const d of q.docs) {
+            try {
+                if (act === 'ok') await d.ref.update({ status: 'approved' });
+                else { const un = d.data().username; await d.ref.delete(); if (un) { try { await fdb.collection('usernames').doc(un).delete(); } catch (e) {} } }
+                n++;
+            } catch (e) {}
+        }
+        return { total: q.size, done: n };
+    }
+    async function bulkAct(act) {
+        if (autoBusy) return;
+        try {
+            const q = await fdb.collection('doctors').where('status', '==', 'pending').get();
+            if (!q.size) { showToast('مفيش طلبات بانتظار', 'info'); return; }
+            if (!confirm((act === 'ok' ? 'تقبل ' : 'ترفض وتحذف ') + q.size + ' طلب؟')) return;
+            autoBusy = true;
+            const r = await bulkRun(act);
+            showToast((act === 'ok' ? 'اتقبل ' : 'اتحذف ') + r.done + ' من ' + r.total, r.done === r.total ? 'success' : 'danger');
+        } catch (e) { showToast('العملية ما تمتش', 'danger'); }
+        autoBusy = false;
+        loadAdmin();
+    }
+    async function autoTick() {
+        if (autoBusy || autoMode === 'off' || !me || me.role !== 'admin' || !fdb) return;
+        autoBusy = true;
+        let changed = 0;
+        try { const r = await bulkRun(autoMode === 'accept' ? 'ok' : 'del'); changed = r.done; } catch (e) {}
+        autoBusy = false;
+        if (changed) { showToast((autoMode === 'accept' ? 'قبول تلقائي: ' : 'حذف تلقائي: ') + changed, 'success'); if (!$('view-admin').classList.contains('hidden')) loadAdmin(); else refreshAdminBadge(); }
+    }
+    async function startAutoWatch() {
+        try { await loadAutoMode(); } catch (e) {}
+        autoTick();
+        if (!autoTimer) autoTimer = setInterval(async () => { if (me && me.role === 'admin') { try { await loadAutoMode(); } catch (e) {} autoTick(); } }, 20000);
+    }
+    async function setLimits(id, name) {
+        const l = await fdb.collection('docLimits').doc(id).get();
+        const cur = l.exists ? l.data() : {};
+        const ask = (label, v) => { const r = prompt(label + ' للدكتور "' + name + '" (اكتب رقم، أو سيبها فاضية = بلا حد)', typeof v === 'number' && v >= 0 ? String(v) : ''); return r === null ? null : r.trim(); };
+        const a = ask('أقصى عدد طلاب (في كل مواده مع بعض)', cur.maxStudents); if (a === null) return;
+        const b = ask('أقصى عدد مشاريع (في كل مواده مع بعض)', cur.maxProjects); if (b === null) return;
+        const num = x => x === '' ? -1 : (/^\d+$/.test(x) ? parseInt(x, 10) : NaN);
+        const ms = num(a), mp = num(b);
+        if (isNaN(ms) || isNaN(mp)) { showToast('اكتب أرقام صحيحة بس', 'danger'); return; }
+        if (ms < 0 && mp < 0) { await fdb.collection('docLimits').doc(id).delete().catch(() => {}); await fdb.collection('docCounts').doc(id).delete().catch(() => {}); showToast('اتشالت الحدود', 'success'); return; }
+        // نحسب العدد الحالي الفعلي من مواد الدكتور
+        let st = 0, pr = 0;
+        const subs = await fdb.collection('subjects').where('doctorUid', '==', id).get();
+        for (const sj of subs.docs) {
+            const sc = fdb.collection('labScopes').doc(id + '_' + sj.id);
+            st += (await sc.collection('students').get()).size;
+            pr += (await sc.collection('projects').get()).size;
+        }
+        await fdb.collection('docLimits').doc(id).set({ maxStudents: ms, maxProjects: mp });
+        await fdb.collection('docCounts').doc(id).set({ students: st, projects: pr, kind: 'admin', scope: '', key: '' });
+        showToast('اتحفظت الحدود (الحالي: ' + st + ' طالب، ' + pr + ' مشروع)', 'success');
     }
     async function adminAct(act, id, name, un) {
         try {
             if (act === 'ok') { await fdb.collection('doctors').doc(id).update({ status: 'approved' }); showToast('اتوافق على الدكتور', 'success'); }
+            else if (act === 'frz') { if (!confirm('تجمد الدكتور "' + name + '"؟ مش هيقدر يدخل لوحته لحد ما تفعله تاني (مواده وبياناته بتفضل محفوظة).')) return; await fdb.collection('doctors').doc(id).update({ status: 'frozen' }); showToast('اتجمد الدكتور', 'success'); }
+            else if (act === 'unf') { await fdb.collection('doctors').doc(id).update({ status: 'approved' }); showToast('اتفعل الدكتور', 'success'); }
+            else if (act === 'lim') { await setLimits(id, name); }
             else {
                 if (!confirm('تشيل الدكتور "' + name + '"؟ مواده هتتشال من قايمة الطلاب ومش هيقدر يدخل. (بيانات الطلاب بتفضل محفوظة).')) return;
                 const subs = await fdb.collection('subjects').where('doctorUid', '==', id).get();
                 for (const d of subs.docs) await d.ref.delete();
                 await fdb.collection('doctors').doc(id).delete();
+                try { await fdb.collection('docLimits').doc(id).delete(); await fdb.collection('docCounts').doc(id).delete(); } catch (e) {}
                 if (un) { try { await fdb.collection('usernames').doc(un).delete(); } catch (e) {} }
                 showToast('اتشال الدكتور', 'success');
             }
@@ -2580,7 +2749,7 @@ const Shell = (function () {
     }
     document.addEventListener('DOMContentLoaded', () => { icons(); start(); });
 
-    return { go, login, forgot, logout, showRequest, submitRequest, recheck, createSubject, renameSubject, setRequestsMode, renderStudentSubjects, reloadSubjects: loadAllSubjects };
+    return { go, login, forgot, logout, showRequest, submitRequest, recheck, createSubject, renameSubject, setRequestsMode, bulkAct, setAutoMode, renderStudentSubjects, reloadSubjects: loadAllSubjects };
 })();
 
 </script>
